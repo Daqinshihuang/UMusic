@@ -164,7 +164,7 @@ def main():
     sync_only = '--sync' in sys.argv or os.environ.get('SYNC_ONLY') == '1'
     source = require('GITHUB_REPOSITORY')
     source_token = require('GITHUB_TOKEN')
-    module_token = require('MODULE_REPO_TOKEN')
+    module_token = os.environ.get('MODULE_REPO_TOKEN')
 
     # The source tag is what the caller named; the module tags come from release.json and
     # must agree with it, or a mistyped tag would publish a mislabelled module release.
@@ -181,8 +181,12 @@ def main():
     notes = (ROOT / 'RELEASE_NOTES.md').read_text()
 
     source_repo = Repo(source, source_token)
-    module_repos = [Repo('Xposed-Modules-Repo/%s' % CONFIG['package'], module_token),
-                    Repo(CONFIG['module_repository'], module_token)]
+    if module_token:
+        module_repos = [Repo('Xposed-Modules-Repo/%s' % CONFIG['package'], module_token),
+                        Repo(CONFIG['module_repository'], module_token)]
+    else:
+        module_repos = []
+        print('MODULE_REPO_TOKEN is not set: publishing the source release only')
 
     if sync_only:
         print('sync %s -> %s' % (tag, module_tag))

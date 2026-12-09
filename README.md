@@ -113,7 +113,7 @@ python3 -m pip install -r requirements-build.txt
 python3 tools/build.py
 ```
 
-依赖版本、下载地址和 SHA-256 在 `tools/dependencies.json`；工具下载到 `.tools/`，不依赖维护者设备路径。产物为 `build/umusic.apk`。普通本地构建使用测试证书；正式 CI 使用 GitHub Secrets 中的持久密钥。推送 `v*` 标签后，同一份 APK 与 SHA256SUMS 会发布到源码仓库、个人模块分发仓库与后续登记的官方收录仓库，详见 [发布说明](RELEASING.md)。
+依赖版本、下载地址和 SHA-256 在 `tools/dependencies.json`；工具下载到 `.tools/`，不依赖维护者设备路径。产物为 `build/umusic.apk`。普通本地构建使用测试证书；正式 CI 使用 GitHub Secrets 中的独立签名密钥。推送 `v*` 标签后，同一份 APK 与 SHA256SUMS 先发布到源码仓库；配置 `MODULE_REPO_TOKEN` 并登记分发仓库后，才会同步到个人仓库与官方收录仓库，详见 [发布说明](RELEASING.md)。
 
 ## 独立发行说明
 
