@@ -9,7 +9,7 @@ def generate_build_config(root,out,debug):
     # Generated, never checked in: the mode is a property of this build, not of the source.
     src=out/'BuildConfig.java'
     src.write_text(
-        'package io.github.tancan1998.umusic;\n'
+        'package io.github.daqinshihuang.umusic;\n'
         'final class BuildConfig {\n'
         '    static final boolean DEBUG = %s;\n'
         '}\n' % ('true' if debug else 'false'))
@@ -37,7 +37,7 @@ def generate_hostdb(root,out):
             entries.append('            %s' % _json.dumps(text))
     body=',\n'.join(entries) if entries else ''
     src.write_text(
-        'package io.github.tancan1998.umusic;\n'
+        'package io.github.daqinshihuang.umusic;\n'
         '\n'
         '/** Host records compiled in from hostdb/ at build time. */\n'
         'final class HostDbBundled {\n'
@@ -70,9 +70,9 @@ run(['java','-Xmx768m','-cp',dl/'r8.jar','com.android.tools.r8.D8','--min-api','
 subprocess.run(['python3','tools/manifest.py',out/'AndroidManifest.xml'],check=True)
 sys.path.insert(0,str(ROOT/'tools'))
 import arsc,pack
-(out/'resources.arsc').write_bytes(arsc.build('io.github.tancan1998.umusic',values=('com.tencent.qqmusic',)))
+(out/'resources.arsc').write_bytes(arsc.build('io.github.daqinshihuang.umusic',values=('com.tencent.qqmusic',)))
 meta=out/'META-INF/xposed';meta.mkdir(parents=True,exist_ok=True)
-(meta/'java_init.list').write_text('io.github.tancan1998.umusic.Entry\n')
+(meta/'java_init.list').write_text('io.github.daqinshihuang.umusic.Entry\n')
 (meta/'scope.list').write_text('com.tencent.qqmusic\n')
 (meta/'module.prop').write_text('minApiVersion=102\ntargetApiVersion=102\nstaticScope=true\n')
 from PIL import Image,ImageDraw

@@ -12,7 +12,7 @@ baseline = ROOT / 'tools/test_ui_daily.py'
 scope = {'__file__': str(baseline)}
 exec(compile(baseline.read_text().split('\nwith tempfile.TemporaryDirectory(', 1)[0], str(baseline), 'exec'), scope)
 files, src = scope['files'], scope['src']
-files.pop('io/github/tancan1998/umusic/UiDailyTest.java')
+files.pop('io/github/daqinshihuang/umusic/UiDailyTest.java')
 files['android/view/View.java'] = files['android/view/View.java'].replace(
     'public int getId()', 'public <T extends View>T findViewById(int id){return null;}public int getId()')
 src('android.app.Activity', 'package android.app; public class Activity extends android.content.Context {}')
@@ -35,7 +35,7 @@ import com.tme.operationpointplatform.m;
 import com.tme.operationpointplatform.trace.i;
 import com.tencent.qqmusiccommon.xray.a$a;
 import com.tencent.qqmusiccommon.xray.dialog.b;
-import io.github.tancan1998.umusic.Entry;
+import io.github.daqinshihuang.umusic.Entry;
 public class s {
     public int visible, released;
     public boolean fail;
@@ -90,7 +90,7 @@ public class Queue {{
     }}
     public void insert(String unrelated) {{}}
 }}''')
-src('io.github.tancan1998.umusic.HostDb', '''package io.github.tancan1998.umusic;
+src('io.github.daqinshihuang.umusic.HostDb', '''package io.github.daqinshihuang.umusic;
 import java.util.HashMap;
 class HostDb {
     static class Target {
@@ -152,7 +152,7 @@ public class {short} extends android.view.View {{
     public boolean {gate} {{ return true; }}
     public void {render}(o tip, SongInfo song) {{ setVisibility(VISIBLE); }}
 }}''')
-src('io.github.tancan1998.umusic.AdFeaturesTest', '''package io.github.tancan1998.umusic;
+src('io.github.daqinshihuang.umusic.AdFeaturesTest', '''package io.github.daqinshihuang.umusic;
 import java.lang.reflect.Method;
 import java.util.List;
 import com.tencent.qqmusic.dialog.universal.response.d;
@@ -293,7 +293,7 @@ public class AdFeaturesTest {
 with tempfile.TemporaryDirectory(prefix='umusic-ad-contract-') as directory:
     work = pathlib.Path(directory)
     for name in ('UiFeatures', 'AdFeatures'):
-        relative = f'io/github/tancan1998/umusic/{name}.java'
+        relative = f'io/github/daqinshihuang/umusic/{name}.java'
         files[relative] = (ROOT / 'app/src/main/java' / relative).read_text()
     for name, text in files.items():
         path = work / name
@@ -304,7 +304,7 @@ with tempfile.TemporaryDirectory(prefix='umusic-ad-contract-') as directory:
                             capture_output=True, text=True)
     if result.returncode:
         raise SystemExit(result.stderr)
-    subprocess.run(['java', '-cp', str(classes), 'io.github.tancan1998.umusic.AdFeaturesTest'], check=True)
+    subprocess.run(['java', '-cp', str(classes), 'io.github.daqinshihuang.umusic.AdFeaturesTest'], check=True)
 
     queue_classes = classes.joinpath(*player_guide.split('.'))
     dependency_dir = pathlib.Path(os.environ.get('DL', ROOT / '.tools'))

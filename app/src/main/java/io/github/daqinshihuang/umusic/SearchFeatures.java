@@ -1,4 +1,4 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;

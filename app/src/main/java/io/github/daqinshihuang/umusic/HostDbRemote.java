@@ -1,4 +1,4 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -28,8 +28,8 @@ final class HostDbRemote {
     // Records are named by the store's version string, so the path uses that; the numeric
     // form stays as a fallback for records written before the naming was unified.
     private static final String[] MIRRORS={
-        "https://cdn.jsdelivr.net/gh/TanCan1998/umusic@main/hostdb/%s.json",
-        "https://raw.githubusercontent.com/TanCan1998/umusic/main/hostdb/%s.json"
+        "https://cdn.jsdelivr.net/gh/Daqinshihuang/UMusic@main/hostdb/%s.json",
+        "https://raw.githubusercontent.com/Daqinshihuang/UMusic/main/hostdb/%s.json"
     };
     private static final int CONNECT_TIMEOUT_MS=3000;
     private static final int READ_TIMEOUT_MS=3000;

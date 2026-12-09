@@ -1,4 +1,4 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -33,7 +33,7 @@ final class HostSettings {
     private static final String ROOT="com.tencent.qqmusic.fragment.morefeatures.";
     private static final String PROVIDER_PACKAGE=ROOT+"settings.providers.";
     private static final String TAG="umusic-settings";
-    private static final String ENTRY_TITLE="U 音设置";
+    private static final String ENTRY_TITLE="U音助手设置";
     /** The host row our entry follows; a product string, not an obfuscated name. */
     private static final String SETTINGS_LABEL="设置";
     /** Integer tags keep our rows distinguishable from host rows without string compares. */
@@ -42,8 +42,9 @@ final class HostSettings {
     private record Row(String key,String title) {}
     private record Group(String title,Row... rows) {}
     private static final Group[] GROUPS={
-            new Group("通用",new Row("enabled","U 音总开关"),new Row("startup_toast","显示启动提示")),
-            new Group("播放与设备",new Row("cast_sync","同步设备投放播放状态"),new Row("sound_effects","解锁本地音效")),
+            new Group("通用",new Row("enabled","U音助手总开关"),new Row("startup_toast","显示启动提示")),
+            new Group("播放与设备",new Row("cast_sync","同步设备投放播放状态"),new Row("sound_effects","解锁本地音效"),
+                    new Row("disable_lock_screen","关闭 QQ 音乐锁屏")),
             new Group("广告与推广",new Row("splash","跳过开屏广告"),new Row("shake","禁止广告摇一摇"),
                     new Row("mask","隐藏广告蒙层"),new Row("player_ads","拦截播放器广告"),
                     new Row("minibar_promo","隐藏迷你播放器音效推广"),new Row("home_promo","隐藏首页运营推广"),
@@ -51,8 +52,11 @@ final class HostSettings {
                     new Row("audio_ads","拦截电台与长音频广告"),new Row("recognize_ads","拦截听歌识曲广告"),
                     new Row("car_ads","拦截车载推广弹窗")),
             new Group("界面与入口",new Row("home_search_hint","隐藏首页搜索推荐词"),
+                    new Row("search_shortcuts","隐藏搜索页快捷入口与推荐词"),
                     new Row("home_extra_tabs","隐藏首页金币、AI 作歌与刷歌标签"),new Row("home_coin_badge","隐藏首页金币红点"),
                     new Row("coins","去除金币与领现金入口"),new Row("mine_pull_coins","屏蔽我的页下拉金币入口"),
+                    new Row("copy_enhance","长按自由复制（评论与专辑简介）"),
+                    new Row("home_auto_refresh","禁止首页自动刷新"),
                     new Row("yuanbao","关闭元宝入口")),
             new Group("会员与签到",new Row("local_vip","解锁本地会员"),new Row("vip_popup","去除开通会员弹窗"),
                     new Row("earning_promo","拦截赚会员引导"),new Row("sign_promo","拦截签到福利弹窗"),
@@ -425,30 +429,39 @@ final class HostSettings {
     private String status(String key,SharedPreferences prefs,JSONObject report){
         JSONObject stat=report.optJSONObject(key);
         if(stat==null)return null;
-        boolean enabled=prefs.getBoolean("enabled",true)&&prefs.getBoolean(key,true);
+        boolean enabled=prefs.getBoolean("enabled",true)&&isOn(prefs,key);
         if("cast_sync".equals(key))return !enabled?"未启用":
                 "compatible".equals(stat.optString("status"))?"宿主适配就绪":"当前版本未适配";
         return StatusText.format(key,stat.optInt("installed"),stat.optInt("expected"),enabled,stat.optLong("hits"),
                 report.optString("dailySignResult","未执行"),report.optInt("dailySignStreak"));
     }
 
+    /** New QMHelper-fused switches default off unless the user opts in. */
+    private static boolean defaultOn(String key){
+        return !("copy_enhance".equals(key)||"home_auto_refresh".equals(key));
+    }
+
+    static boolean isOn(SharedPreferences prefs,String key){
+        return prefs.getBoolean(key,defaultOn(key));
+    }
+
     private void attachSwitch(Object setting,String key,SharedPreferences prefs)throws Exception{
         Object listener=Proxy.newProxyInstance(switcherClass.getClassLoader(),new Class<?>[]{switcherClass},
                 (proxy,m,args)->{
                     switch(m.getName()){
-                        case "isSwitchOn":return prefs.getBoolean(key,true);
+                        case "isSwitchOn":return isOn(prefs,key);
                         case "onSwitchStatusChange":
                             prefs.edit().putBoolean(key,(Boolean)args[0]).apply();
                             if("cast_sync".equals(key)||"enabled".equals(key))module.updateCastPreference();
                             module.settingChanged();return null;
                         case "hashCode":return System.identityHashCode(proxy);
                         case "equals":return proxy==args[0];
-                        case "toString":return "U音 "+key;
+                        case "toString":return "U音助手 "+key;
                         default:throw new UnsupportedOperationException(m.toString());
                     }
                 });
         settingSetSwitch.invoke(setting,listener);
-        settingSetSwitchOn.invoke(setting,prefs.getBoolean(key,true));
+        settingSetSwitchOn.invoke(setting,isOn(prefs,key));
     }
 
     private Object builder(Context ctx,String title,int type,Object tag,View.OnClickListener click)throws Exception{

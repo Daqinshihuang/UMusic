@@ -5,14 +5,14 @@ ROOT=pathlib.Path(__file__).resolve().parent.parent
 scope={'__file__':str(ROOT/'tools/test_ui_daily.py')}
 exec(compile((ROOT/'tools/test_ui_daily.py').read_text().split('with tempfile.TemporaryDirectory(',1)[0],scope['__file__'],'exec'),scope)
 files=scope['files'];src=scope['src']
-files.pop('org/json/JSONObject.java');files.pop('io/github/tancan1998/umusic/UiDailyTest.java')
-src('io.github.tancan1998.umusic.DailySign','''package io.github.tancan1998.umusic;
+files.pop('org/json/JSONObject.java');files.pop('io/github/daqinshihuang/umusic/UiDailyTest.java')
+src('io.github.daqinshihuang.umusic.DailySign','''package io.github.daqinshihuang.umusic;
 import org.json.*;import java.util.*;final class DailySign{
 static String account="a";static String currentAccount(){return account;}static String uin(){return "123";}static String status(){return "普通日签已确认";}
 interface Reply{void result(int code,JSONObject data,String error);}static class Request{String op;JSONObject data;Reply reply;Request(String o,JSONObject d,Reply r){op=o;data=d;reply=r;}}
 static List<Request> sent=new ArrayList<>();static void request(String s,String o,JSONObject p,Reply r){sent.add(new Request(o,p,r));}
 }''')
-src('io.github.tancan1998.umusic.SignTasksTest','''package io.github.tancan1998.umusic;
+src('io.github.daqinshihuang.umusic.SignTasksTest','''package io.github.daqinshihuang.umusic;
 import org.json.*;import android.os.*;import android.content.*;import java.util.*;
 public class SignTasksTest{
 static void check(boolean b,String s){if(!b)throw new AssertionError(s);}
@@ -33,10 +33,10 @@ with tempfile.TemporaryDirectory(prefix='umusic-multisign-') as d:
  work=pathlib.Path(d)
  for n,t in files.items():
   p=work/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(t)
- for n in ['SignTasks','UiFeatures']:(work/f'io/github/tancan1998/umusic/{n}.java').write_text((ROOT/f'app/src/main/java/io/github/tancan1998/umusic/{n}.java').read_text())
+ for n in ['SignTasks','UiFeatures']:(work/f'io/github/daqinshihuang/umusic/{n}.java').write_text((ROOT/f'app/src/main/java/io/github/daqinshihuang/umusic/{n}.java').read_text())
  out=work/'classes';out.mkdir()
  import os
  jar=str(pathlib.Path(os.environ.get('DL',ROOT/'.tools'))/'android-all.jar')
  p=subprocess.run(['javac','-encoding','UTF-8','-cp',jar,'-d',str(out)]+[str(f) for f in work.rglob('*.java')],capture_output=True,text=True)
  if p.returncode:print(p.stderr[-3500:]);raise SystemExit(p.returncode)
- subprocess.run(['java','-cp',str(out)+':'+jar,'io.github.tancan1998.umusic.SignTasksTest'],check=True)
+ subprocess.run(['java','-cp',str(out)+':'+jar,'io.github.daqinshihuang.umusic.SignTasksTest'],check=True)

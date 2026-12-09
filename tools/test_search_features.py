@@ -24,7 +24,7 @@ src('com.tencent.qqmusic.business.ad.search.b','''package com.tencent.qqmusic.bu
 
 # The test body. `run` drives the synthetic host without the framework, exactly as before;
 # `host` picks which of the two real builds the page object imitates.
-src('io.github.tancan1998.umusic.SearchTest','''package io.github.tancan1998.umusic;import android.view.*;import com.tencent.qqmusic.business.online.response.gson.*;public class SearchTest{static void check(boolean b,String m){if(!b)throw new AssertionError(m);}static Object run(Object self,String name,Class<?>[] sig,Object[] args)throws Exception{java.lang.reflect.Method m=self.getClass().getDeclaredMethod(name,sig);m.setAccessible(true);return Entry.call(self,self.getClass(),name,sig,args,a->m.invoke(self,a));}public static void main(String[] args)throws Throwable{Entry module=new Entry();UiFeatures.install(module,SearchTest.class.getClassLoader());SearchFeatures.install(module,SearchTest.class.getClassLoader());check(module.expected.get("search_ads")>=7,"search hooks attempted: "+module.expected.get("search_ads"));check(module.expected.get("yuanbao")>=3,"AI search hooks attempted: "+module.expected.get("yuanbao"));
+src('io.github.daqinshihuang.umusic.SearchTest','''package io.github.daqinshihuang.umusic;import android.view.*;import com.tencent.qqmusic.business.online.response.gson.*;public class SearchTest{static void check(boolean b,String m){if(!b)throw new AssertionError(m);}static Object run(Object self,String name,Class<?>[] sig,Object[] args)throws Exception{java.lang.reflect.Method m=self.getClass().getDeclaredMethod(name,sig);m.setAccessible(true);return Entry.call(self,self.getClass(),name,sig,args,a->m.invoke(self,a));}public static void main(String[] args)throws Throwable{Entry module=new Entry();UiFeatures.install(module,SearchTest.class.getClassLoader());SearchFeatures.install(module,SearchTest.class.getClassLoader());check(module.expected.get("search_ads")>=7,"search hooks attempted: "+module.expected.get("search_ads"));check(module.expected.get("yuanbao")>=3,"AI search hooks attempted: "+module.expected.get("yuanbao"));
 
 // --- 21.0.5.8: U4 builds the entrance, P4 is also present, E5 paints the logo ---
 com.tencent.qqmusic.fragment.search.OnlineSearchFragment page=new com.tencent.qqmusic.fragment.search.OnlineSearchFragment();page.aiUsesLogo=true;
@@ -50,8 +50,8 @@ with tempfile.TemporaryDirectory(prefix='umusic-search-') as d:
  for n,text in files.items():
   p=work/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
  for n in ['UiFeatures','DailySign','SearchFeatures']:
-  (work/f'io/github/tancan1998/umusic/{n}.java').write_text((ROOT/f'app/src/main/java/io/github/tancan1998/umusic/{n}.java').read_text())
+  (work/f'io/github/daqinshihuang/umusic/{n}.java').write_text((ROOT/f'app/src/main/java/io/github/daqinshihuang/umusic/{n}.java').read_text())
  out=work/'classes';out.mkdir()
  p=subprocess.run(['javac','-encoding','UTF-8','-d',str(out)]+[str(f) for f in work.rglob('*.java')],capture_output=True,text=True)
  if p.returncode:print(p.stderr[-5000:]);raise SystemExit(p.returncode)
- subprocess.run(['java','-cp',str(out),'io.github.tancan1998.umusic.SearchTest'],check=True)
+ subprocess.run(['java','-cp',str(out),'io.github.daqinshihuang.umusic.SearchTest'],check=True)

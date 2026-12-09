@@ -24,7 +24,7 @@ def source(name,text):files[name.replace('.','/')+'.java']=text
 
 source('android.content.pm.PackageInfo','''package android.content.pm; public class PackageInfo { public int versionCode; public String versionName; }''')
 source('android.content.pm.PackageManager','''package android.content.pm; public class PackageManager { public PackageInfo getPackageInfo(String p,int f){PackageInfo i=new PackageInfo();i.versionCode=7755;i.versionName="21.0.5.5";return i;} }''')
-source('android.content.Context','''package android.content; public class Context { public static final int MODE_PRIVATE=0; public ClassLoader getClassLoader(){return getClass().getClassLoader();} public android.content.pm.PackageManager getPackageManager(){return new android.content.pm.PackageManager();} public String getPackageCodePath(){return "/tmp/qqmusic.apk";} public android.content.SharedPreferences getSharedPreferences(String n,int m){return io.github.tancan1998.umusic.Entry.shared;} }''')
+source('android.content.Context','''package android.content; public class Context { public static final int MODE_PRIVATE=0; public ClassLoader getClassLoader(){return getClass().getClassLoader();} public android.content.pm.PackageManager getPackageManager(){return new android.content.pm.PackageManager();} public String getPackageCodePath(){return "/tmp/qqmusic.apk";} public android.content.SharedPreferences getSharedPreferences(String n,int m){return io.github.daqinshihuang.umusic.Entry.shared;} }''')
 source('android.content.ContextWrapper','''package android.content; public class ContextWrapper extends Context { public Context getBaseContext(){return this;} }''')
 source('android.app.Activity','''package android.app; public class Activity extends android.content.Context {}''')
 source('android.content.SharedPreferences','''package android.content; public interface SharedPreferences { boolean getBoolean(String k,boolean v); String getString(String k,String d); Editor edit(); interface Editor { Editor putBoolean(String k,boolean v); Editor putString(String k,String v); Editor remove(String k); void apply(); }}''')
@@ -34,7 +34,7 @@ source('android.view.View','''package android.view; public class View {public in
 source('android.view.ViewGroup','''package android.view; public class ViewGroup extends View {public int getChildCount(){return 0;}public View getChildAt(int i){return null;}}''')
 source('android.widget.TextView','''package android.widget; public class TextView extends android.view.View {private CharSequence t="设置";public CharSequence getText(){return t;}public void setText(String s){t=s;}}''')
 source('io.github.libxposed.api.XposedInterface','''package io.github.libxposed.api; import java.lang.reflect.Executable; public interface XposedInterface {enum ExceptionMode{PROTECTIVE}interface Hooker{Object intercept(Chain c)throws Throwable;}interface Chain{Object getThisObject();Object getArg(int i);Object proceed()throws Throwable;}interface HookHandle{void unhook();}interface HookBuilder{HookBuilder setId(String s);HookBuilder setExceptionMode(ExceptionMode m);HookHandle intercept(Hooker h);}HookBuilder hook(Executable e);}''')
-source('io.github.tancan1998.umusic.Entry','''package io.github.tancan1998.umusic;
+source('io.github.daqinshihuang.umusic.Entry','''package io.github.daqinshihuang.umusic;
 import java.lang.reflect.*;import java.util.*;import io.github.libxposed.api.XposedInterface;import io.github.libxposed.api.XposedInterface.*;
 public class Entry implements XposedInterface {
  public static final Map<Executable,Hooker> hooks=new HashMap<>();public static String failId;public static int available=1;
@@ -74,13 +74,13 @@ source(BASE+'.SettingProvider',f'''package {BASE}; public abstract class Setting
 source(BASE+'.BaseSettingPackage',f'''package {BASE}; import java.util.*; import java.util.concurrent.CopyOnWriteArrayList;
 public abstract class BaseSettingPackage implements SettingEvent {{protected android.os.Bundle bundle;protected android.content.Context context;protected SettingEvent host;protected List<SettingProvider> settingProviders;protected final List<Setting> settings=new ArrayList<>();
  public BaseSettingPackage(android.content.Context c,SettingEvent h,android.os.Bundle b){{context=c;host=h;bundle=b;
-  io.github.tancan1998.umusic.Entry.invoke(this,ctor(),new Object[]{{c,h,b}},()->{{build();return null;}});}}
+  io.github.daqinshihuang.umusic.Entry.invoke(this,ctor(),new Object[]{{c,h,b}},()->{{build();return null;}});}}
  private static java.lang.reflect.Executable ctor(){{try{{return BaseSettingPackage.class.getDeclaredConstructor(android.content.Context.class,SettingEvent.class,android.os.Bundle.class);}}catch(Exception e){{throw new RuntimeException(e);}}}}
  private static java.lang.reflect.Executable rebuild(){{try{{return BaseSettingPackage.class.getDeclaredMethod("rebuildSetting");}}catch(Exception e){{throw new RuntimeException(e);}}}}
  private void build(){{settingProviders=createSettingProvider();if(settingProviders==null||settingProviders.size()<1)throw new IllegalArgumentException("settingProviders == null");fill();if(settings.size()<1)throw new IllegalArgumentException("settings == null");}}
  public abstract CopyOnWriteArrayList<SettingProvider> createSettingProvider();private void fill(){{for(SettingProvider p:settingProviders)if(p!=null&&p.shouldShown())settings.add(p.getSetting());}}
  public List<Setting> getSettings(){{return settings;}}public List<SettingProvider> getProviders(){{return settingProviders;}}
- public void rebuildSetting(){{io.github.tancan1998.umusic.Entry.invoke(this,rebuild(),new Object[0],()->{{CopyOnWriteArrayList<SettingProvider> fresh=createSettingProvider();settingProviders.clear();settingProviders.addAll(fresh);settings.clear();fill();return null;}});}}
+ public void rebuildSetting(){{io.github.daqinshihuang.umusic.Entry.invoke(this,rebuild(),new Object[0],()->{{CopyOnWriteArrayList<SettingProvider> fresh=createSettingProvider();settingProviders.clear();settingProviders.addAll(fresh);settings.clear();fill();return null;}});}}
  public void onCreate(){{}}public void onResume(){{}}public void onPause(){{}}public void onDestroy(){{}}public void onEvent(int n){{host.onEvent(n);}}
 }}''')
 source(PROV+'.z',f'''package {PROV};import {BASE}.*;
@@ -90,7 +90,7 @@ public class p1 extends SettingProvider {{public p1(android.content.Context c,Se
 # The real drawer in 21.0.5.5: obfuscated name "d", holds the 设置 row via p1.
 source(MORE+'.settings.packages.d',f'''package {MORE}.settings.packages;import {BASE}.*;import java.util.concurrent.CopyOnWriteArrayList;
 public class d extends BaseSettingPackage {{public static int originals=0,events=0;public d(android.content.Context c,SettingEvent h,android.os.Bundle b){{super(c,h,b);}}
- @SuppressWarnings("unchecked") public CopyOnWriteArrayList<SettingProvider> createSettingProvider(){{return (CopyOnWriteArrayList<SettingProvider>)io.github.tancan1998.umusic.Entry.invoke(this,createMethod(),new Object[0],()->{{originals++;CopyOnWriteArrayList<SettingProvider> l=new CopyOnWriteArrayList<>();l.add(new {PROV}.p1(context,this));l.add(new {PROV}.z(context,this,"定时关闭"));return l;}});}}
+ @SuppressWarnings("unchecked") public CopyOnWriteArrayList<SettingProvider> createSettingProvider(){{return (CopyOnWriteArrayList<SettingProvider>)io.github.daqinshihuang.umusic.Entry.invoke(this,createMethod(),new Object[0],()->{{originals++;CopyOnWriteArrayList<SettingProvider> l=new CopyOnWriteArrayList<>();l.add(new {PROV}.p1(context,this));l.add(new {PROV}.z(context,this,"定时关闭"));return l;}});}}
  private static java.lang.reflect.Executable createMethod(){{try{{return d.class.getDeclaredMethod("createSettingProvider");}}catch(Exception e){{throw new RuntimeException(e);}}}}
  public void onEvent(int n){{events++;host.onEvent(n);}}
 }}''')
@@ -98,7 +98,7 @@ public class d extends BaseSettingPackage {{public static int originals=0,events
 source(MORE+'.settings.packages.f',f'''package {MORE}.settings.packages;import {BASE}.*;import java.util.concurrent.CopyOnWriteArrayList;
 public class f extends BaseSettingPackage {{public static int originals=0;
  public f(android.content.Context c,SettingEvent h,android.os.Bundle b){{super(c,h,b);}}
- @SuppressWarnings("unchecked") public CopyOnWriteArrayList<SettingProvider> createSettingProvider(){{return (CopyOnWriteArrayList<SettingProvider>)io.github.tancan1998.umusic.Entry.invoke(this,createMethod(),new Object[0],()->{{originals++;CopyOnWriteArrayList<SettingProvider> l=new CopyOnWriteArrayList<>();l.add(new {PROV}.z(context,this,"原设置"));return l;}});}}
+ @SuppressWarnings("unchecked") public CopyOnWriteArrayList<SettingProvider> createSettingProvider(){{return (CopyOnWriteArrayList<SettingProvider>)io.github.daqinshihuang.umusic.Entry.invoke(this,createMethod(),new Object[0],()->{{originals++;CopyOnWriteArrayList<SettingProvider> l=new CopyOnWriteArrayList<>();l.add(new {PROV}.z(context,this,"原设置"));return l;}});}}
  private static java.lang.reflect.Executable createMethod(){{try{{return f.class.getDeclaredMethod("createSettingProvider");}}catch(Exception e){{throw new RuntimeException(e);}}}}
 }}''')
 # The 21.0.5.5 regression itself: this name used to be the drawer package.
@@ -108,7 +108,7 @@ source('com.tencent.qqmusic.activity.base.BaseFragmentActivity',f'''package com.
 # Semantic fragments are the dynamic anchors: each owns a BaseSettingPackage field.
 source(MORE+'.MoreFeaturesFragment',f'''package {MORE};public class MoreFeaturesFragment {{private Object adapter;private {MORE}.settings.packages.d l;public android.os.Bundle getArguments(){{return new android.os.Bundle();}}}}''')
 source(MORE+'.SettingFeaturesFragment',f'''package {MORE}; public class SettingFeaturesFragment {{private {MORE}.settings.packages.f settingFeaturesPackage;public android.os.Bundle getArguments(){{return new android.os.Bundle();}}private void initTitleBar(android.view.View v){{}}private void initSuperVipBtnConfig(){{}}private void showSimpleModeTip(){{}}}}''')
-source('io.github.tancan1998.umusic.NativeSettingsContractTest',f'''package io.github.tancan1998.umusic;
+source('io.github.daqinshihuang.umusic.NativeSettingsContractTest',f'''package io.github.daqinshihuang.umusic;
 import {BASE}.*;import {MORE}.settings.packages.*;import java.util.*;
 public class NativeSettingsContractTest {{
  static void check(boolean ok,String m){{if(!ok)throw new AssertionError(m);}}
@@ -121,7 +121,7 @@ public class NativeSettingsContractTest {{
   d drawer=new d(ctx,event,new android.os.Bundle());List<Setting> rows=drawer.getSettings();
   check(rows.size()==3,"drawer rows = host anchor + entry + host tail: "+rows.size());
   check("设置".equals(rows.get(0).title),"host 设置 row first");
-  check("U 音设置".equals(rows.get(1).title),"U 音 entry directly after 设置");
+  check("U音助手设置".equals(rows.get(1).title),"U音助手 entry directly after 设置");
   check(rows.get(1).type==2,"entry is a clickable button row");
   check(rows.get(1).click!=null,"entry satisfies the Builder click contract");
   check("定时关闭".equals(rows.get(2).title),"following host row preserved");
@@ -130,7 +130,7 @@ public class NativeSettingsContractTest {{
     drawer.rebuildSetting();
     List<Setting> after=drawer.getSettings();
     check(after.size()==3,"rebuild keeps exactly one entry: "+after.size());
-    check("U 音设置".equals(after.get(1).title),"entry survives rebuild #"+i);
+    check("U音助手设置".equals(after.get(1).title),"entry survives rebuild #"+i);
   }}
   rows.get(1).click.onClick(new android.view.View());
   // --- settings page: switches plus diagnostics, also provider-backed
@@ -142,7 +142,7 @@ public class NativeSettingsContractTest {{
   check(pageRows.stream().filter(s->s.type==9).count()==5,"native card footers");
   check(pageRows.stream().filter(s->s.type==6).count()==5,"native space between groups");
   var switches=pageRows.stream().filter(s->s.type==0).toList();
-  check(switches.size()==26,"all options remain visible: "+switches.size());
+  check(switches.size()==30,"all options remain visible: "+switches.size());
   check(pageRows.stream().map(s->s.tag).distinct().count()==pageRows.size(),"distinct host row tags");
   for(Setting s:switches)check(s.listener!=null&&s.tag instanceof Integer,"switch contract: "+s.title);
   Setting cast=switches.get(2);
@@ -158,7 +158,7 @@ public class NativeSettingsContractTest {{
   check(Boolean.FALSE.equals(module.prefs.data.get("cast_sync"))&&module.castPreferenceUpdates==2,"playback process notified for both switches");
   page.rebuildSetting();
   check(!page.getSettings().stream().filter(s->s.type==0).findFirst().get().listener.isSwitchOn(),"preference survives a rebuild");
-  check(page.getSettings().size()==pageRows.size()&&page.getSettings().size()==47,"rebuild does not duplicate rows");
+  check(page.getSettings().size()==pageRows.size()&&page.getSettings().size()==51,"rebuild does not duplicate rows");
   // --- per-hook isolation: one failing hook must not discard the integration
   Entry.failId="umusic-settings-title";Entry.hooks.clear();
   module.warnings.clear();module.installed.clear();
@@ -168,8 +168,8 @@ public class NativeSettingsContractTest {{
   System.out.println("PASS: provider injection, entry survives rebuilds, switch persistence, no duplicate rows, per-hook isolation");
  }}
 }}''')
-source_dir=ROOT/'app/src/main/java/io/github/tancan1998/umusic'
-source('io.github.tancan1998.umusic.HostDbTest', '''package io.github.tancan1998.umusic;
+source_dir=ROOT/'app/src/main/java/io/github/daqinshihuang/umusic'
+source('io.github.daqinshihuang.umusic.HostDbTest', '''package io.github.daqinshihuang.umusic;
 import java.util.*;
 public class HostDbTest {
  static void check(boolean ok,String m){if(!ok)throw new AssertionError(m);}
@@ -206,7 +206,7 @@ public class HostDbTest {
  }
 }
 ''')
-source('io.github.tancan1998.umusic.OverloadTest', '''package io.github.tancan1998.umusic;
+source('io.github.daqinshihuang.umusic.OverloadTest', '''package io.github.daqinshihuang.umusic;
 import java.lang.reflect.Method;
 public class OverloadTest {
  static void check(boolean ok,String m){if(!ok)throw new AssertionError(m);}
@@ -267,17 +267,17 @@ with tempfile.TemporaryDirectory(prefix='umusic-native-contract-') as directory:
     work=pathlib.Path(directory)
     for name,text in files.items():
         path=work/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text)
-    real=work/'io/github/tancan1998/umusic/HostSettings.java'
-    real.write_text((ROOT/'app/src/main/java/io/github/tancan1998/umusic/HostSettings.java').read_text())
-    (work/'io/github/tancan1998/umusic/StatusText.java').write_text((source_dir/'StatusText.java').read_text())
+    real=work/'io/github/daqinshihuang/umusic/HostSettings.java'
+    real.write_text((ROOT/'app/src/main/java/io/github/daqinshihuang/umusic/HostSettings.java').read_text())
+    (work/'io/github/daqinshihuang/umusic/StatusText.java').write_text((source_dir/'StatusText.java').read_text())
     # BuildConfig is generated by the build script; mirror that here.
-    (work/'io/github/tancan1998/umusic/BuildConfig.java').write_text(
-        'package io.github.tancan1998.umusic;\nfinal class BuildConfig {\n'
+    (work/'io/github/daqinshihuang/umusic/BuildConfig.java').write_text(
+        'package io.github.daqinshihuang.umusic;\nfinal class BuildConfig {\n'
         '    static final boolean DEBUG = true;\n}\n')
     output=work/'classes';output.mkdir()
     java=[str(work/name) for name in files]+[str(real),str(source_dir/'StatusText.java'),str(source_dir/'HostDb.java'),str(source_dir/'HostValidator.java')]
     r=subprocess.run(['javac','-encoding','UTF-8','-cp',str(ANDROID_JAR),'-d',str(output)]+java,check=True,capture_output=True,text=True)
     r.check_returncode()
-    subprocess.run(['java','-cp',str(output)+':'+str(ANDROID_JAR),'io.github.tancan1998.umusic.NativeSettingsContractTest'],check=True)
-    subprocess.run(['java','-cp',str(output)+':'+str(ANDROID_JAR),'io.github.tancan1998.umusic.HostDbTest'],check=True)
-    subprocess.run(['java','-cp',str(output)+':'+str(ANDROID_JAR),'io.github.tancan1998.umusic.OverloadTest'],check=True)
+    subprocess.run(['java','-cp',str(output)+':'+str(ANDROID_JAR),'io.github.daqinshihuang.umusic.NativeSettingsContractTest'],check=True)
+    subprocess.run(['java','-cp',str(output)+':'+str(ANDROID_JAR),'io.github.daqinshihuang.umusic.HostDbTest'],check=True)
+    subprocess.run(['java','-cp',str(output)+':'+str(ANDROID_JAR),'io.github.daqinshihuang.umusic.OverloadTest'],check=True)

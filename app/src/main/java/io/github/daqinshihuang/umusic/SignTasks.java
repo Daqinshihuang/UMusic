@@ -1,4 +1,4 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -148,6 +148,6 @@ final class SignTasks {
     private static void done(Run r,boolean success,String message){
         if(!valid(r)||!r.ended.compareAndSet(false,true))return;main.removeCallbacks(r.timeout);if(active.get(r.task.id)==r)active.remove(r.task.id);
         results.put(r.task.id,message);if(success){module.preferences(context).edit().putBoolean(r.key,true).apply();module.hit("auto_sign");}
-        module.diagnosticChanged();if(active.isEmpty())Toast.makeText(context,"U 音签到\n"+DailySign.status().replace("；","\n"),Toast.LENGTH_LONG).show();
+        module.diagnosticChanged();if(active.isEmpty())Toast.makeText(context,"U音助手签到\n"+DailySign.status().replace("；","\n"),Toast.LENGTH_LONG).show();
     }
 }

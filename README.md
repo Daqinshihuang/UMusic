@@ -1,57 +1,50 @@
-# U 音（UMusic）
+# U音助手（UMusic）
 
-当前版本 **1.11**，内部版本码 22。修复开启「关闭元宝入口」后旧版 QQ 音乐无法输入搜索词的问题。
+当前版本 **2.0.0**，内部版本码 100。以 [TanCan1998/umusic](https://github.com/TanCan1998/umusic) 为骨架完成独立发行，并融合 [xiangfa-test/QMHelper](https://github.com/xiangfa-test/QMHelper) 的稳定功能。
 
-U 音是 QQ 音乐净化模块：开屏、摇一摇、蒙层、我的页及搜索广告净化，会员引导与金币入口整理、本地会员显示和音效、自动签到与领奖、元宝入口开关。入口：我的 → 右上角更多 → 原设置下一行「U 音设置」。
+U音助手是 QQ 音乐净化模块：开屏、摇一摇、蒙层、我的页及搜索广告净化，会员引导与金币入口整理、本地会员显示和音效、自动签到与领奖、入口整理与搜索净化。入口：我的 → 右上角更多 → 原设置下一行「U音助手设置」。
 
-- App 显示名：**U 音**
+- App 显示名：**U音助手**
 - 项目与 APK 标识：`UMusic` / `umusic`
-- 包名：`io.github.tancan1998.umusic`
+- 包名：`io.github.daqinshihuang.umusic`
 - 运行环境：Android 9 及以上，LSPosed/LSPatch 等兼容 libxposed API 102 的框架
-- 上游仓库：<https://github.com/TanCan1998/umusic>
+- 上游骨架：<https://github.com/TanCan1998/umusic>
+- 融合功能：<https://github.com/xiangfa-test/QMHelper>
 - 本仓库：<https://github.com/Daqinshihuang/UMusic>
 
-本仓库的代码、文档、测试与构建配置导入自上游 [TanCan1998/umusic](https://github.com/TanCan1998/umusic)，并按 [Sesame-F](https://github.com/Daqinshihuang/Sesame-F) 的文档排版规则补充上游来源、版权与开源信息。代码功能、包名与发布配置与上游保持一致，未做身份隔离改动。上游为 **AI 生成项目**：主要代码、文档、测试及构建配置由 AI（OpenAI ChatGPT / Codex，通过 Minis）生成并迭代，由项目维护者提出需求、审核并提供实测反馈。AI 生成不代表已经过完整人工安全审计。
-
-## 为了大家的资金安全与个人信息安全，强烈建议
-
-1. **不要使用任何未开放源代码的修改版！**
-2. **不要使用任何未开放源代码的修改版！**
-3. **不要使用任何未开放源代码的修改版！**
-
-本项目完全免费开源。请只从本仓库、上游仓库或你信任且能够提供完整对应源代码的构建获取程序，不要购买、传播或使用来源不明的闭源修改版。
+本仓库是独立发行版本，不是上游的镜像或官方版本：包名、应用名与设置入口均已独立，配置不与上游共享，也不代表上游作者的背书。上游代码主要由 AI（OpenAI ChatGPT / Codex，通过 Minis）生成并迭代；AI 生成不代表已经过完整人工安全审计。
 
 ## 主要功能
 
 - **广告与推广净化**：开屏、摇一摇、蒙层、我的页及搜索广告净化，播放页与迷你播放器推广拦截。
 - **会员与入口整理**：会员引导与金币入口整理、元宝入口开关、本地会员显示和音效。
-- **自动签到与领奖**：自动签到覆盖普通日签、会员成长值、金币中心和抽奖页签到；签到及领奖后查询服务器状态，按账号、日期、活动分别去重，并在设置中显示分项结果。
+- **自动签到与领奖**：覆盖普通日签、会员成长值、金币中心和抽奖页签到；按账号、日期、活动分别去重，并在设置中显示分项结果。
 - **播放与设备**：同步设备投放播放状态，从当前音箱回读歌曲编号、进度和播放状态。
-- **原生设置入口**：复用 QQ 音乐原生分组样式，不提供独立后台页面；功能状态显示在对应开关下方。
+- **搜索净化**：隐藏首页搜索推荐词、搜索页快捷入口与入口携带的推荐词。
+- **首页与锁屏**：可按需禁止首页跨天自动刷新与切回推荐页时的刷新，关闭 QQ 音乐锁屏。
+- **长按自由复制**：在评论与专辑简介处长按，查看全文并复制或分享（默认关闭）。
 - **按版本适配**：按当前 QQ 音乐版本读取随包记录或发布数据库，加载时校验类与签名，设置入口另有本机扫描回退。
-
-0.10 起自动签到覆盖普通日签、会员成长值、金币中心和抽奖页签到。2026-11-07 在 QQ 音乐 20.9.8.8 / 7608 本机验证会员成长值与两类活动签到已确认，当时日签金币页面为“明日签到领160金币”。其他同协议活动在宿主打开页面时识别，未逐一验证所有限时活动。广告、分享、邀请及播放任务不等于直接签到。
 
 ## 安装与使用
 
-1. 从本仓库或[上游 Releases](https://github.com/TanCan1998/umusic/releases) 下载 APK。
-2. 在兼容 libxposed API 102 的框架中启用模块，并将作用域设为对应宿主（QQ 音乐），然后重启宿主。
-3. 打开宿主「我的」→ 右上角更多 → 原设置下一行「U 音设置」，按需开启功能。
+1. 从本仓库 Releases 下载 APK。
+2. 在兼容 libxposed API 102 的框架中启用 **U音助手**，作用域设为 QQ 音乐（`com.tencent.qqmusic`），然后重启宿主。
+3. 打开宿主「我的」→ 右上角更多 → 原设置下一行「U音助手设置」，按需开启功能。
 
-包名为 `io.github.tancan1998.umusic`。U 音最低 Android 9（上游 U 闲最低 Android 8）。设置复用 QQ 音乐原生分组样式，功能分为通用、播放与设备、广告与推广、界面与入口、会员与签到。
+包名为 `io.github.daqinshihuang.umusic`，与上游 `io.github.tancan1998.umusic` 不同，可与上游安装在同一设备，但**不要同时对 QQ 音乐启用两个模块**。本版本不自动读取或迁移上游配置，首次使用按默认值开始。
 
-「播放与设备 → 同步设备投放播放状态」从当前音箱回读歌曲编号、进度和播放状态。仅在 QQ 音乐将设备作为独立播放器时生效；PCM、文件传输和手机本地播放沿用原逻辑。不切换投放协议，也不猜测缺少编号的曲目。部分音箱暂停后上报 `STOPPED`，导致继续时从头播放；模块仅在宿主的继续播放流程中、确认仍是同一设备和同一首歌且进度确实回退后，恢复暂停断点。
+设置复用 QQ 音乐原生分组样式，功能分为通用、播放与设备、广告与推广、界面与入口、会员与签到。「播放与设备 → 同步设备投放播放状态」从当前音箱回读歌曲编号、进度和播放状态；仅在 QQ 音乐将设备作为独立播放器时生效，不切换投放协议，也不猜测缺少编号的曲目。
 
 本地会员显示不提供服务端会员权益，不保证付费歌曲完整播放或下载授权。自动日签在宿主运行且已登录时触发，不提供脱离宿主的后台定时服务。连续签到天数依据本地成功记录，不等同服务器历史。
 
-首次公开发行使用独立持久签名，无法直接覆盖早期本地测试证书安装的同包名模块。请先备份配置，再由使用者决定如何迁移；不要卸载宿主。
-
 ## 宿主适配与验证
+
+下表为上游在 QQ 音乐上的实测记录；本仓库的独立包名与融合功能仍需在对应版本上复测。
 
 | 宿主 | 包名 | 验证范围 |
 | --- | --- | --- |
-| QQ 音乐 21.0.5.8 / versionCode 7758 | `com.tencent.qqmusic` | 2026-12-04 在小爱音箱上实测后台自然切歌、播放中拖动和暂停续播；真机确认 U 音设置五组。暂停时直接拖动不在本次修复范围内。另已核对本版本播放页底部推广钩子 |
-| QQ 音乐 21.0.5.5 / versionCode 7755 | `com.tencent.qqmusic` | 2026-12-04 真机冷启动加载内置记录，播放器广告钩子 10/10 已挂载。12-01 验证远程记录拉取与冷启动开屏跳过，11-30 验证 U 音设置入口及搜索、元宝、会员和金币入口挂载 |
+| QQ 音乐 21.0.5.8 / versionCode 7758 | `com.tencent.qqmusic` | 2026-12-04 在小爱音箱上实测后台自然切歌、播放中拖动和暂停续播；真机确认设置五组。另已核对本版本播放页底部推广钩子 |
+| QQ 音乐 21.0.5.5 / versionCode 7755 | `com.tencent.qqmusic` | 2026-12-04 真机冷启动加载内置记录，播放器广告钩子 10/10 已挂载。12-01 验证远程记录拉取与冷启动开屏跳过，11-30 验证设置入口及搜索、元宝、会员和金币入口挂载 |
 | QQ 音乐 21.0.0.8 / versionCode 7708 | `com.tencent.qqmusic` | 2026-11-19 本机验证原生设置、启动 toast、下拉金币入口、本地会员与领现金入口的开关效果，以及切歌后的迷你播放器推广拦截 |
 | QQ 音乐 20.9.8.8 / versionCode 7608 | `com.tencent.qqmusic` | 2026-12-09 ARM64 真机验证：开启元宝隐藏后，输入「晴天」、显示联想并提交，结果页返回周杰伦《晴天》。另有会员成长值、金币中心和抽奖页签到的早期实测版本 |
 
@@ -59,22 +52,23 @@ U 音是 QQ 音乐净化模块：开屏、摇一摇、蒙层、我的页及搜�
 
 ## 授权说明
 
-本项目基于以下上游项目导入与开发，并保留其版权声明、许可证与来源注释：
+本项目在以下上游项目基础上独立发行，并保留其版权声明、许可证与来源注释：
 
-| 上游项目 | 在本次导入中的角色 | 许可证 |
+| 上游项目 | 在本次发行中的角色 | 许可证 |
 | --- | --- | --- |
-| [TanCan1998/umusic](https://github.com/TanCan1998/umusic) | 主体代码、文档、测试、构建与发布配置 | GPL-3.0-only |
+| [TanCan1998/umusic](https://github.com/TanCan1998/umusic) | 项目骨架、净化功能、宿主适配、构建与发布流程 | GPL-3.0-only |
+| [xiangfa-test/QMHelper](https://github.com/xiangfa-test/QMHelper) | 搜索页净化、首页刷新抑制、长按复制、锁屏开关等功能来源 | GPL-3.0 |
+| [zjns/QMHelper](https://github.com/zjns/QMHelper) | QMHelper 原版，上述功能的更早实现 | GPL-3.0 |
 | [TanCan1998/uxian](https://github.com/TanCan1998/uxian) | 功能开关、原生入口与挂载诊断设计参考 | GPL-3.0-only |
 | [libxposed/api](https://github.com/libxposed/api) | 模块运行时接口（API 102） | Apache-2.0 |
 | [LSPosed/LSPosed](https://github.com/LSPosed/LSPosed) | 运行框架，不随 APK 打包 | GPL-3.0 |
 
-本项目不是上述项目的官方版本，也未获得其背书。上游与本仓库的关系：
-
 ```
-TanCan1998/uxian ──设计参考──> TanCan1998/umusic ──代码导入──> Daqinshihuang/UMusic
+zjns/QMHelper ──> xiangfa-test/QMHelper ──功能融合──┐
+TanCan1998/uxian ──设计参考──> TanCan1998/umusic ──骨架──┴──> Daqinshihuang/UMusic
 ```
 
-芝麻粒 M 与 Sesame-GR / Sesame-TK 的参考实现按其 GPL-3.0 条款保留；XQuickEnergy 两条上游为 Apache-2.0。相关原文保存在 `licenses/`，不据此宣称本项目直接使用全部上游代码或 UI。
+本项目不是上述项目的官方版本，也未获得其背书。
 
 ## 开源协议与致谢
 
@@ -85,30 +79,29 @@ TanCan1998/uxian ──设计参考──> TanCan1998/umusic ──代码导入�
 | 组件 / 项目 | 许可证 | 文件 |
 | --- | --- | --- |
 | 本项目自身 | GPL-3.0-only | [LICENSE](LICENSE) |
-| [Dragon813/Sesame-GR](https://github.com/Dragon813/Sesame-GR) | GPL-3.0 | [LICENSE-dragon813-sesame-gr.txt](licenses/LICENSE-dragon813-sesame-gr.txt) |
-| [Sesame-M](https://github.com/aw1y2z/Sesame-M) | GPL-3.0 | [LICENSE-sesame-m.txt](licenses/LICENSE-sesame-m.txt) |
+| [QMHelper](https://github.com/xiangfa-test/QMHelper) | GPL-3.0 | [LICENSE-qmhelper.txt](licenses/LICENSE-qmhelper.txt) |
 | [LSPosed/LSPosed](https://github.com/LSPosed/LSPosed) | GPL-3.0 | [LICENSE-lsposed.txt](licenses/LICENSE-lsposed.txt) |
-| [constanline/XQuickEnergy](https://github.com/constanline/XQuickEnergy) | Apache-2.0 | [LICENSE-xquickenergy-constanline.txt](licenses/LICENSE-xquickenergy-constanline.txt) |
-| [pansong291/XQuickEnergy](https://github.com/pansong291/XQuickEnergy) | Apache-2.0 | [LICENSE-xquickenergy-pansong291.txt](licenses/LICENSE-xquickenergy-pansong291.txt) |
-| [compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix) | Apache-2.0 | [LICENSE-miuix.txt](licenses/LICENSE-miuix.txt) |
 | [libxposed/api](https://github.com/libxposed/api) | Apache-2.0 | [LICENSE-libxposed-api.txt](licenses/LICENSE-libxposed-api.txt) |
 
-GPL 不授予宿主商标、账号或服务端内容的权利。本项目不包含官方宿主 APK 或反编译源码。Miuix 仅为参考实现使用的组件，本项目未使用/打包，保留其许可证作为上游来源说明。Robolectric Android API jar、R8、Kotlin 编译器、Pillow 与 uber-apk-signer 仅为构建工具，仓库不重新分发它们的二进制；来源和校验记录见 `tools/dependencies.json`。
+GPL 不授予宿主商标、账号或服务端内容的权利。本项目不包含官方宿主 APK 或反编译源码。Robolectric Android API jar、R8、Kotlin 编译器、Pillow 与 uber-apk-signer 仅为构建工具，仓库不重新分发它们的二进制；来源和校验记录见 `tools/dependencies.json`。
 
-感谢 [U 闲](https://github.com/TanCan1998/uxian) 的功能开关、原生入口与挂载诊断设计，以及 [libxposed](https://github.com/libxposed/api)、[LSPosed](https://github.com/LSPosed/LSPosed) 和相关开源工具贡献者。完整的来源与第三方声明见 [NOTICE](NOTICE.md)。
+感谢 [TanCan1998](https://github.com/TanCan1998) 的 U 音骨架，感谢 [zjns](https://github.com/zjns) 与 [xiangfa-test](https://github.com/xiangfa-test) 的 QMHelper，以及 [libxposed](https://github.com/libxposed/api)、[LSPosed](https://github.com/LSPosed/LSPosed) 和相关开源工具贡献者。完整的来源与第三方声明见 [NOTICE](NOTICE.md)。
 
 ## 本项目修改说明
 
-相对上游，本仓库只做**代码导入与文档整理**，不改变模块身份：
+本仓库不是上游的纯代码镜像，已做独立发行改造与功能融合：
 
-- **代码导入**：完整导入 `TanCan1998/umusic` 的源码、`hostdb/`、测试与构建脚本，包名、应用名、资源与发布配置保持不变。
-- **文档排版**：参照 [Sesame-F](https://github.com/Daqinshihuang/Sesame-F) 的排版规则重写 README，补充上游信息、版权声明、开源协议与第三方许可证表格。
-- **合规声明**：新增根目录 [DISCLAIMER.md](DISCLAIMER.md)，完整说明项目性质、使用风险、数据处理与责任范围。
-- **来源保留**：保留上游 [NOTICE.md](NOTICE.md)、[LICENSE](LICENSE) 与 `licenses/`，不删除任何上游版权与来源注释。
+- **独立身份**：包名改为 `io.github.daqinshihuang.umusic`，应用名与模块入口统一为 **U音助手**，使用自己的设置入口、诊断包名与发布配置；配置、状态文件与上游不共享。
+- **功能融合**：从 QMHelper 引入并改写为 Java 的稳定能力，包括搜索页快捷入口与推荐词净化、首页自动刷新抑制、长按自由复制、关闭 QQ 音乐锁屏。
+- **取长避短**：QMHelper 中依赖 DexKit 动态定位混淆方法的下载封面、音乐宠物、个人卡片精简、实验性性能开关等能力，暂不并入，避免宿主更新后出现不可控行为；后续在真机复核后逐步补充。
+- **保留骨架能力**：继续使用 U 音的广告净化、本地会员与音效、自动签到、投放同步与 hostdb 版本适配。
+- **来源保留**：保留上游与 QMHelper 的 [NOTICE.md](NOTICE.md)、[LICENSE](LICENSE) 与许可证原文，不删除版权与来源注释。
 
 ## 隐私与源码范围
 
-公开 Git 历史已压缩，仅保留关键源码与发布配置提交，作者邮箱使用 GitHub noreply。仓库排除真实抓包数据库、请求回执、账户和位置示例、截图、宿主反编译代码、会话、令牌、签名私钥、本地研究记录及构建产物。模块运行所需的账户状态来自本机宿主，不在源码中预置真实账户。AI/宿主/框架均非本项目的官方背书方。
+公开 Git 历史已压缩，仅保留关键源码与发布配置提交，作者邮箱使用 GitHub noreply。仓库排除真实抓包数据库、请求回执、账户和位置示例、截图、宿主反编译代码、会话、令牌、签名私钥、本地研究记录及构建产物。模块运行所需的账户状态来自本机宿主，不在源码中预置真实账户。
+
+配置与运行状态写入 QQ 音乐进程的数据目录（如 `/data/data/com.tencent.qqmusic/files/umusic/` 与宿主进程的 SharedPreferences），仅在设备本地保存，通常需要 Root 才能读取。模块 APK 自身未声明 `INTERNET` 权限；注入后仅通过宿主网络权限拉取本仓库 `hostdb/` 中的版本适配记录，不向作者控制的服务器发送账号或播放数据。
 
 ## 构建
 
@@ -120,19 +113,17 @@ python3 -m pip install -r requirements-build.txt
 python3 tools/build.py
 ```
 
-依赖版本、下载地址和 SHA-256 在 `tools/dependencies.json`；工具下载到 `.tools/`，不依赖维护者设备路径。产物为 `build/umusic.apk`。普通本地构建使用测试证书；正式 CI 使用 GitHub Secrets 中的持久密钥。推送 `v*` 标签后，同一份 APK 与 SHA256SUMS 会发布到源码仓库、官方收录仓库和个人模块分发仓库，三处文档由源码 README 统一渲染，详见 [发布说明](RELEASING.md)。
+依赖版本、下载地址和 SHA-256 在 `tools/dependencies.json`；工具下载到 `.tools/`，不依赖维护者设备路径。产物为 `build/umusic.apk`。普通本地构建使用测试证书；正式 CI 使用 GitHub Secrets 中的持久密钥。推送 `v*` 标签后，同一份 APK 与 SHA256SUMS 会发布到源码仓库、个人模块分发仓库与后续登记的官方收录仓库，详见 [发布说明](RELEASING.md)。
 
-## 上游历史与包名迁移
+## 独立发行说明
 
-官方机器人拒绝旧包名 `com.xiandehuang.umusic` 的域名验证。上游发行版改为 `io.github.tancan1998.umusic`，源码命名空间、模块入口、资源包名、Provider authority、重启 action 和调用方检查均同步迁移。旧版 Release 仅保留历史，不应与新版同时启用在同一宿主。
-
-新旧包名不同，无法原地覆盖。迁移时请先停用旧模块，再安装并启用新版、设置宿主作用域后重启宿主；不要同时启用两份模块。模块发行签名继续使用原项目的持久签名。宿主私有配置键维持原样。2026-11-06 上游本机已迁移到新包名，0.10 于 2026-11-07 完成新增签到流程与原生设置的实机验证。
-
-上游官方登记 [#2463](https://github.com/Xposed-Modules-Repo/submission/issues/2463) 已获 XposedBot 批准，官方仓库为 <https://github.com/Xposed-Modules-Repo/io.github.tancan1998.umusic>。本仓库为代码导入仓库，不代表已被官方收录，也不代表上游的官方背书。
+- 包名与上游不同，新旧包名无法原地覆盖；上游用户迁移时请先在框架中停用上游模块，再安装并启用 U音助手，且不要同时启用两份模块。
+- 本版本使用独立签名，不继承上游签名；请先备份上游配置，本版本不读取上游数据。
+- 上游的官方收录记录、Release 与包名迁移历史不适用于本仓库；本仓库尚未提交官方模块仓库收录。
 
 ## 特别说明
 
-- 本模块由上游作者免费开源提供，作者未收取任何费用，也未授权任何人代为收费分发。GPL-3.0 允许他人自行分发、甚至收取一定费用，但**通过第三方付费获得的副本与作者无关**，作者不保证其完整性、安全性与更新；如你付费购买，请向收款方主张权利。
+- 本模块免费开源提供，作者未收取任何费用，也未授权任何人代为收费分发。GPL-3.0 允许他人自行分发、甚至收取一定费用，但**通过第三方付费获得的副本与作者无关**，作者不保证其完整性、安全性与更新；如你付费购买，请向收款方主张权利。
 - 鉴于项目的特殊性，作者不承诺持续更新，可能在任何时间**停止维护、停止更新或归档**本仓库。
 - 本项目**不接受**任何以修改数据实际获利为目的的功能贡献。
 

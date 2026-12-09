@@ -5,7 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parent.parent
 scope={'__file__':str(ROOT/'tools/test_ui_daily.py')}
 exec(compile((ROOT/'tools/test_ui_daily.py').read_text().split('with tempfile.TemporaryDirectory(',1)[0],scope['__file__'],'exec'),scope)
 src=scope['src'];files=scope['files']
-src('io.github.tancan1998.umusic.StatusTest','''package io.github.tancan1998.umusic;public class StatusTest{
+src('io.github.daqinshihuang.umusic.StatusTest','''package io.github.daqinshihuang.umusic;public class StatusTest{
 static void check(boolean b,String s){if(!b)throw new AssertionError(s);}static String text(String f,int i,int e,boolean on,long h){return StatusText.format(f,i,e,on,h,"今日已签到",1);}
 public static void main(String[] args){
 check(StatusText.startupNotice(true,true).contains("已加载"),"startup success when enabled");
@@ -30,8 +30,8 @@ with tempfile.TemporaryDirectory(prefix='umusic-status-') as d:
  work=pathlib.Path(d)
  for n,t in files.items():
   p=work/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(t)
- for n in ['DailySign','UiFeatures','StatusText']:(work/f'io/github/tancan1998/umusic/{n}.java').write_text((ROOT/f'app/src/main/java/io/github/tancan1998/umusic/{n}.java').read_text())
+ for n in ['DailySign','UiFeatures','StatusText']:(work/f'io/github/daqinshihuang/umusic/{n}.java').write_text((ROOT/f'app/src/main/java/io/github/daqinshihuang/umusic/{n}.java').read_text())
  out=work/'classes';out.mkdir()
  p=subprocess.run(['javac','-encoding','UTF-8','-d',str(out)]+[str(f) for f in work.rglob('*.java')],capture_output=True,text=True)
  if p.returncode:print(p.stderr[-2500:]);raise SystemExit(p.returncode)
- subprocess.run(['java','-cp',str(out),'io.github.tancan1998.umusic.StatusTest'],check=True)
+ subprocess.run(['java','-cp',str(out),'io.github.daqinshihuang.umusic.StatusTest'],check=True)

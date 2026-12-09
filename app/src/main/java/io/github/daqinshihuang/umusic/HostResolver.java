@@ -1,4 +1,4 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -344,7 +344,7 @@ final class HostResolver {
     private void announceIfNeeded(){
         if(prefs.getBoolean(KEY_NOTIFIED_PENDING,false))return;
         main.post(()->{
-            try{android.widget.Toast.makeText(context,"U 音后台自动适配中",android.widget.Toast.LENGTH_SHORT).show();}
+            try{android.widget.Toast.makeText(context,"U音助手后台自动适配中",android.widget.Toast.LENGTH_SHORT).show();}
             catch(Throwable ignored){}
         });
         prefs.edit().putBoolean(KEY_NOTIFIED_PENDING,true).apply();
@@ -353,7 +353,7 @@ final class HostResolver {
     private void announceDone(HostDb.Record record,long elapsed){
         if(prefs.getBoolean(KEY_NOTIFIED_DONE,false))return;   // one result notice per device
         main.post(()->{
-            try{android.widget.Toast.makeText(context,"U 音适配完成，耗时 "+elapsed+" ms",android.widget.Toast.LENGTH_SHORT).show();}
+            try{android.widget.Toast.makeText(context,"U音助手适配完成，耗时 "+elapsed+" ms",android.widget.Toast.LENGTH_SHORT).show();}
             catch(Throwable ignored){}
         });
         prefs.edit().putBoolean(KEY_NOTIFIED_DONE,true).apply();

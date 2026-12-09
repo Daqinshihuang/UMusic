@@ -15,7 +15,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
-SUMMARY = 'QQ音乐净化：广告整理、本地会员与音效、自动签到与领奖、元宝开关。'
+SUMMARY = 'U音助手：QQ音乐广告整理、本地会员与音效、自动签到、入口整理与搜索净化。'
 
 # Sections a distribution README keeps, in the order they appear in the source.
 KEEP = ('宿主适配与验证', '安装与使用', '隐私与源码范围', '开源协议与致谢')
@@ -41,11 +41,11 @@ def render():
             intro = stripped
             break
 
-    out = ['# U 音', '', intro, '']
+    out = ['# U音助手', '', intro, '']
     out.append('QQ 音乐净化模块，使用现代 libxposed API 102。'
-               '入口为「我的」→ 右上角更多 →「U 音设置」。')
+               '入口为「我的」→ 右上角更多 →「U音助手设置」。')
     out.append('')
-    out.append('源码与构建说明见 [U 音源码仓库](https://github.com/TanCan1998/umusic)。')
+    out.append('源码与构建说明见 [U音助手源码仓库](https://github.com/Daqinshihuang/UMusic)。')
     out.append('')
     for title in KEEP:
         body = section(source, title)

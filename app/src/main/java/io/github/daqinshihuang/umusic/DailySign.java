@@ -1,4 +1,4 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -63,7 +63,7 @@ final class DailySign {
     static String status(){return SignTasks.status(status);}
     private static volatile int streakDays;
     static int streak(){return streakDays;}
-    // Count confirmed calendar days for the current account, including earlier U 音 versions.
+    // Count confirmed calendar days for the current account, including earlier U音助手 versions.
     static int confirmedStreak(SharedPreferences preferences,String key){
         if(key.length()<11)return 0;
         int dateStart=key.length()-10;
@@ -178,8 +178,8 @@ final class DailySign {
         if(code!=0)return new Result(false,code==1000?"签到失败：请重新登录":"签到失败：接口码 "+code);
         if(data==null||!data.has("code"))return new Result(false,"签到失败：缺少业务结果");
         int business=data.optInt("code",-1);
-        if(business==0)return new Result(true,"U 音：日签签到成功");
-        if(business==2)return new Result(true,"U 音：今日已签到");
+        if(business==0)return new Result(true,"U音助手：日签签到成功");
+        if(business==2)return new Result(true,"U音助手：今日已签到");
         return new Result(false,"签到失败：业务码 "+business);
     }
     private static void finish(Context app,Attempt request,boolean success,String message){

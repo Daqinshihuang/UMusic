@@ -1,4 +1,4 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 import android.app.Application;
 import android.content.Context;
@@ -152,6 +152,7 @@ public final class Entry extends XposedModule {
         MembershipFeatures.install(this,cl);
         UiFeatures.install(this,cl);
         SearchFeatures.install(this,cl);
+        QmHelperFeatures.install(this,cl);
         AdFeatures.install(this,cl);
         DailySign.install(this,cl);
         flushHooks();
@@ -330,7 +331,11 @@ public final class Entry extends XposedModule {
         flush(true);
     }
     boolean enabled(String feature){
-        try {SharedPreferences p=prefs;return p==null || (p.getBoolean("enabled",true)&&p.getBoolean(feature,true));}
+        try {SharedPreferences p=prefs;if(p==null)return true;
+            if(!p.getBoolean("enabled",true))return false;
+            // Fused QMHelper switches stay off until the user opts in.
+            boolean fallback=!("copy_enhance".equals(feature)||"home_auto_refresh".equals(feature));
+            return p.getBoolean(feature,fallback);}
         catch(Throwable t){return false;}
     }
     private synchronized Stat state(String f){Stat s=stats.get(f);if(s==null){s=new Stat();stats.put(f,s);}return s;}
@@ -556,7 +561,7 @@ public final class Entry extends XposedModule {
                     if(uri==null || !"/umusic-status".equals(uri.getPath()))return c.proceed();
                     int uid=android.os.Binder.getCallingUid();
                     boolean allowed=uid==0 || uid==2000 || uid==android.os.Process.myUid() || uid==getModuleApplicationInfo().uid;
-                    if(!allowed && context!=null){String[] pkgs=context.getPackageManager().getPackagesForUid(uid);if(pkgs!=null)for(String pkg:pkgs)if(pkg.equals("io.github.tancan1998.umusic"))allowed=true;}
+                    if(!allowed && context!=null){String[] pkgs=context.getPackageManager().getPackagesForUid(uid);if(pkgs!=null)for(String pkg:pkgs)if(pkg.equals("io.github.daqinshihuang.umusic"))allowed=true;}
                     if(!allowed)throw new SecurityException("private diagnostics");
                     android.database.MatrixCursor result=new android.database.MatrixCursor(new String[]{"key","value"});
                     result.addRow(new Object[]{"status",report()});return result;
@@ -565,6 +570,8 @@ public final class Entry extends XposedModule {
         }catch(Throwable t){Log.w(TAG,"diagnostics endpoint unavailable",t);}
     }
     SharedPreferences preferences(Context c){if(prefs==null)prefs=c.getApplicationContext().getSharedPreferences("umusic-purify",Context.MODE_PRIVATE);return prefs;}
+    /** Host application context, once it is available. */
+    Context appContext(){return currentContext();}
     String diagnostics(){return report();}
     void diagnosticChanged(){flush(true);}
     void settingChanged(){main.post(()->{UiFeatures.refresh();DailySign.maybe(context);});flush(true);}
@@ -574,7 +581,7 @@ public final class Entry extends XposedModule {
     }
     private synchronized String report(){
         JSONObject root=new JSONObject();try{
-            root.put("module","U音 1.10");root.put("pid",android.os.Process.myPid());root.put("signTasks",SignTasks.diagnostics());root.put("dailySignResult",DailySign.status());root.put("dailySignStreak",DailySign.streak());root.put("accountEventsReady",DailySign.accountEventsReady());
+            root.put("module","U音助手 2.0.0");root.put("pid",android.os.Process.myPid());root.put("signTasks",SignTasks.diagnostics());root.put("dailySignResult",DailySign.status());root.put("dailySignStreak",DailySign.streak());root.put("accountEventsReady",DailySign.accountEventsReady());
             root.put("adaptation","actual_hook_registration");root.put("time",System.currentTimeMillis());root.put("toastShown",toastShown);root.put("lifecycleRegistered",lifecycleRegistered.get());
             root.put("hostVersion",HostResolver.installedVersionCode(context));root.put("hostAdapted",resolver!=null&&resolver.peek()!=null);root.put("hostResolve",resolver==null?("none/"+resolveFailure):resolver.state());
             root.put("hostAdaptMs",resolver==null?-1:resolver.lastElapsedMs());root.put("hostAdaptFrom",resolver==null?"":resolver.lastSource());

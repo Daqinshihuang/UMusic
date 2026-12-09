@@ -10,7 +10,7 @@ from fetch_host import CAST_MARKERS, CAST_RESUME_MARKERS, Dex, add_cast_roles, a
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPS = Path(os.environ.get('DL', ROOT / '.tools'))
-MODULE = 'io.github.tancan1998.umusic'
+MODULE = 'io.github.daqinshihuang.umusic'
 CAST = 'com.tencent.qqmusicplayerprocess.qqmusicdlna'
 PLAYLIST = 'com.tencent.qqmusicplayerprocess.audio.playlist'
 SONG = 'com.tencent.qqmusicplayerprocess.songinfo'
@@ -54,7 +54,7 @@ public interface XposedInterface {enum ExceptionMode{PROTECTIVE} interface Hooke
  interface HookHandle{void unhook();} interface HookBuilder{HookBuilder setId(String s);HookBuilder setExceptionMode(ExceptionMode m);HookHandle intercept(Hooker h);}
  HookBuilder hook(Executable e);
 }''')
-src(MODULE + '.Entry', '''package io.github.tancan1998.umusic;
+src(MODULE + '.Entry', '''package io.github.daqinshihuang.umusic;
 import io.github.libxposed.api.XposedInterface; import java.lang.reflect.*; import java.util.*;
 final class Entry implements XposedInterface {
  final Map<String,Hooker> hooks=new HashMap<>(); String reject;
@@ -112,7 +112,7 @@ public class Renamed {{
  }}
 }}''')
 
-src(MODULE + '.CastContractTest', '''package io.github.tancan1998.umusic;
+src(MODULE + '.CastContractTest', '''package io.github.daqinshihuang.umusic;
 import android.content.*; import android.os.*; import java.util.*;
 import com.tencent.qqmusicplayerprocess.audio.playlist.Renamed;
 import com.tencent.qqmusicplayerprocess.qqmusicdlna.*;

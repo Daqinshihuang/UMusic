@@ -1,10 +1,10 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 /** Compact UI status; detailed registration/call counters remain in diagnostics. */
 final class StatusText {
     static String startupNotice(boolean showStartupToast, boolean hasBusinessHooks) {
-        if (!hasBusinessHooks) return "U 音加载失败\n所有功能均不可用";
-        return showStartupToast ? "U 音已加载\n入口：我的 → 右上角更多 → U 音设置" : null;
+        if (!hasBusinessHooks) return "U音助手加载失败\n所有功能均不可用";
+        return showStartupToast ? "U音助手已加载\n入口：我的 → 右上角更多 → U音助手设置" : null;
     }
 
     static String format(String feature,int installed,int expected,boolean enabled,long hits,String sign,int days){
@@ -27,7 +27,9 @@ final class StatusText {
             if(sign.contains("已签到")||sign.contains("成功"))return "今日已签到";
             return partial?"部分可用":"可用";
         }
-        boolean intercept=!"local_vip".equals(feature)&&!"sound_effects".equals(feature);
+        boolean intercept=!"local_vip".equals(feature)&&!"sound_effects".equals(feature)
+                &&!"copy_enhance".equals(feature)&&!"disable_lock_screen".equals(feature)
+                &&!"home_auto_refresh".equals(feature);
         if(partial){
             if(hits<=0)return "部分可用";
             return intercept?"已拦截（部分兼容）":"已生效（部分兼容）";

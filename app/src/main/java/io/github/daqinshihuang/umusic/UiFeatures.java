@@ -1,4 +1,4 @@
-package io.github.tancan1998.umusic;
+package io.github.daqinshihuang.umusic;
 
 import android.view.View;
 import android.view.ViewGroup;
@@ -387,7 +387,7 @@ final class UiFeatures {
     private static void badge(Object holder)throws Throwable{
         View icons=(View)invoke(holder,"getVipIconListView");ViewGroup parent=(ViewGroup)icons.getParent();if(parent==null)return;
         TextView label=(TextView)parent.findViewWithTag("umusic-local-vip-badge");
-        if(label==null){label=new TextView(icons.getContext());label.setTag("umusic-local-vip-badge");label.setText("超级会员");label.setContentDescription("超级会员（U 音本地状态）");label.setTextColor(Color.rgb(123,64,10));label.setTextSize(12);label.setTypeface(Typeface.DEFAULT,Typeface.BOLD);label.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        if(label==null){label=new TextView(icons.getContext());label.setTag("umusic-local-vip-badge");label.setText("超级会员");label.setContentDescription("超级会员（U音助手本地状态）");label.setTextColor(Color.rgb(123,64,10));label.setTextSize(12);label.setTypeface(Typeface.DEFAULT,Typeface.BOLD);label.setGravity(android.view.Gravity.CENTER_VERTICAL);
             int dp=(int)(icons.getResources().getDisplayMetrics().density*5);label.setPadding(dp,0,dp,0);GradientDrawable bg=new GradientDrawable();bg.setColor(Color.rgb(255,224,151));bg.setCornerRadius(dp);label.setBackground(bg);parent.addView(label,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.MATCH_PARENT));}
         badges.put(holder,new Badge(icons,label));hide(icons,"local_vip");label.setVisibility(module.enabled("local_vip")?View.VISIBLE:View.GONE);
     }
