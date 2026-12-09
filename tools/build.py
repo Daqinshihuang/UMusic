@@ -55,8 +55,16 @@ def run(args,log):
  print(log,'OK',flush=True)
 for dep in ['android-all.jar','lxaar/classes.jar','r8.jar','signer.jar']:
  if not (dl/dep).is_file():raise SystemExit('Missing '+str(dl/dep))
+# Compile-only stubs for the traditional Xposed API 82~93 entry. They are never packaged
+# into the APK: the framework provides the real classes at runtime.
+stub=out/'legacy-api.jar'
+stub_classes=out/'legacy-stub-classes'
+shutil.rmtree(stub_classes,ignore_errors=True);stub_classes.mkdir()
+run(['javac','-source','8','-target','8','-encoding','UTF-8','-classpath',dl/'android-all.jar','-d',stub_classes]+sorted((ROOT/'tools/legacy-api').rglob('*.java')),'legacy-api.log')
+run(['jar','cf',stub,'-C',stub_classes,'.'],'legacy-jar.log')
 classes=out/'classes';shutil.rmtree(classes,ignore_errors=True);classes.mkdir()
 cp=os.pathsep.join(str(dl/x) for x in ['android-all.jar','lxaar/classes.jar'])
+cp=cp+os.pathsep+str(stub)
 sources=list((ROOT/'app/src/main/java').rglob('*.java'))
 # A single boolean decides whether the diagnostic scaffolding ships. CI always builds
 # release; local runs default to debug so the timing hooks stay reachable.
@@ -66,7 +74,7 @@ sources.append(str(generate_hostdb(ROOT,out)))
 run(['javac','-source','17','-target','17','-encoding','UTF-8','-classpath',cp,'-d',classes]+sources,'javac.log')
 run(['jar','cf',out/'code.jar','-C',classes,'.'],'jar.log')
 dex=out/'dex';shutil.rmtree(dex,ignore_errors=True);dex.mkdir()
-run(['java','-Xmx768m','-cp',dl/'r8.jar','com.android.tools.r8.D8','--min-api','28','--lib',dl/'android-all.jar','--lib',pathlib.Path(shutil.which('javac')).resolve().parent.parent,'--classpath',dl/'lxaar/classes.jar','--output',dex,out/'code.jar'],'d8.log')
+run(['java','-Xmx768m','-cp',dl/'r8.jar','com.android.tools.r8.D8','--min-api','26','--lib',dl/'android-all.jar','--lib',pathlib.Path(shutil.which('javac')).resolve().parent.parent,'--output',dex,out/'code.jar',dl/'lxaar/classes.jar'],'d8.log')
 subprocess.run(['python3','tools/manifest.py',out/'AndroidManifest.xml'],check=True)
 sys.path.insert(0,str(ROOT/'tools'))
 import arsc,pack
@@ -78,7 +86,7 @@ meta=out/'META-INF/xposed';meta.mkdir(parents=True,exist_ok=True)
 from PIL import Image,ImageDraw
 icon=ROOT/'app/src/main/res/drawable-nodpi/ic_launcher.png'
 im=Image.new('RGB',(192,192),'#0c473a');d=ImageDraw.Draw(im);d.rounded_rectangle((34,32,158,160),radius=28,fill='#25d4a1');d.ellipse((67,115,94,142),fill='#ffffff');d.rectangle((87,59,97,128),fill='#ffffff');d.polygon([(88,58),(131,48),(131,66),(88,77)],fill='#ffffff');im.save(icon)
-files=['AndroidManifest.xml='+str(out/'AndroidManifest.xml'),'classes.dex='+str(dex/'classes.dex'),'resources.arsc='+str(out/'resources.arsc'),'res/drawable-nodpi/ic_launcher.png='+str(icon)]
+files=['AndroidManifest.xml='+str(out/'AndroidManifest.xml'),'classes.dex='+str(dex/'classes.dex'),'resources.arsc='+str(out/'resources.arsc'),'res/drawable-nodpi/ic_launcher.png='+str(icon),'assets/xposed_init='+str(ROOT/'app/src/main/assets/xposed_init')]
 files += ['META-INF/xposed/'+p.name+'='+str(p) for p in meta.iterdir()]
 # The repository copy is the single source of truth; the APK carries a snapshot of it so
 # a known host build never needs the network.

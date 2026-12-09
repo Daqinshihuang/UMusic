@@ -7,7 +7,7 @@ U音助手是 QQ 音乐净化模块：开屏、摇一摇、蒙层、我的页及
 - App 显示名：**U音助手**
 - 项目与 APK 标识：`UMusic` / `umusic`
 - 包名：`io.github.daqinshihuang.umusic`
-- 运行环境：Android 9 及以上，LSPosed/LSPatch 等兼容 libxposed API 102 的框架
+- 运行环境：Android 8.0（API 26）及以上；单包双入口，兼容 libxposed API 102（LSPosed、LSPatch、NPatch 等）与传统 Xposed API 82～93（Root / 传统框架、FPA 等）
 - 上游骨架：<https://github.com/TanCan1998/umusic>
 - 融合功能：<https://github.com/xiangfa-test/QMHelper>
 - 本仓库：<https://github.com/Daqinshihuang/UMusic>
@@ -24,11 +24,12 @@ U音助手是 QQ 音乐净化模块：开屏、摇一摇、蒙层、我的页及
 - **首页与锁屏**：可按需禁止首页跨天自动刷新与切回推荐页时的刷新，关闭 QQ 音乐锁屏。
 - **长按自由复制**：在评论与专辑简介处长按，查看全文并复制或分享（默认关闭）。
 - **按版本适配**：按当前 QQ 音乐版本读取随包记录或发布数据库，加载时校验类与签名，设置入口另有本机扫描回退。
+- **单包双入口**：同一个 APK 同时提供 libxposed API 102 与传统 Xposed API 82～93 入口，LSPosed、LSPatch、NPatch、FPA 等框架按自身支持的方式加载。
 
 ## 安装与使用
 
 1. 从本仓库 Releases 下载 APK。
-2. 在兼容 libxposed API 102 的框架中启用 **U音助手**，作用域设为 QQ 音乐（`com.tencent.qqmusic`），然后重启宿主。
+2. 在 LSPosed、LSPatch、NPatch、FPA 等框架中启用 **U音助手**，作用域设为 QQ 音乐（`com.tencent.qqmusic`），然后重启宿主。APK 同时携带 libxposed API 102 与传统 Xposed API 82～93 入口，框架会按自身支持的方式加载，无需选择版本。
 3. 打开宿主「我的」→ 右上角更多 → 原设置下一行「U音助手设置」，按需开启功能。
 
 包名为 `io.github.daqinshihuang.umusic`，与上游 `io.github.tancan1998.umusic` 不同，可与上游安装在同一设备，但**不要同时对 QQ 音乐启用两个模块**。本版本不自动读取或迁移上游配置，首次使用按默认值开始。

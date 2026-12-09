@@ -21,6 +21,7 @@ exists and mirrors those exact bytes, which is what a manual run should do: rebu
 a branch would publish something that no tag describes.
 """
 import base64
+import hashlib
 import json
 import os
 import pathlib
@@ -102,14 +103,17 @@ class Repo:
 
     def upload(self, release, path):
         name = path.name
+        data = path.read_bytes()
+        digest = 'sha256:' + hashlib.sha256(data).hexdigest()
         for asset in release.get('assets', []):
             if asset['name'] != name:
                 continue
-            if asset['size'] == path.stat().st_size:
+            same = asset['size'] == len(data) and asset.get('digest') in (None, digest)
+            if same:
                 return 'present'
             self.call('/releases/assets/%d' % asset['id'], method='DELETE')
         self.call('/releases/%d/assets?name=%s' % (release['id'], name),
-                  path.read_bytes(), 'POST', absolute=UPLOADS, raw=True)
+                  data, 'POST', absolute=UPLOADS, raw=True)
         return 'uploaded'
 
     def sync_documents(self):
@@ -131,7 +135,7 @@ class Repo:
             print('  %s: %s synced' % (self.slug, name))
 
 
-def publish(repo, tag, title, notes, assets, require_tag):
+def publish(repo, tag, title, notes, assets, require_tag, prune=True):
     if require_tag and repo.release(tag) is None:
         raise SystemExit('%s: tag %s has no release to publish from' % (repo.slug, tag))
     release = repo.release(tag)
@@ -143,6 +147,13 @@ def publish(repo, tag, title, notes, assets, require_tag):
         print('  %s: release %s reconciled' % (repo.slug, tag))
     for path in assets:
         print('  %s: %s %s' % (repo.slug, path.name, repo.upload(release, path)))
+    if prune:
+        keep = {path.name for path in assets}
+        current = repo.release(tag) or release
+        for asset in current.get('assets', []):
+            if asset['name'] not in keep:
+                repo.call('/releases/assets/%d' % asset['id'], method='DELETE')
+                print('  %s: removed stale asset %s' % (repo.slug, asset['name']))
     return release
 
 

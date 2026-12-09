@@ -39,10 +39,15 @@ public final class Entry extends XposedModule {
     private static final class Stat {
         int installed,expected; long entered,hits; String error="";
     }
+    private static String currentProcessName(){
+        try{return (String)Class.forName("android.app.ActivityThread").getMethod("currentProcessName").invoke(null);}catch(Throwable ignored){}
+        try{return (String)Application.class.getMethod("getProcessName").invoke(null);}catch(Throwable ignored){}
+        return null;
+    }
     @Override public void onPackageLoaded(XposedModuleInterface.PackageLoadedParam p) {
         if (!"com.tencent.qqmusic".equals(p.getPackageName())) return;
         loader=p.getDefaultClassLoader();
-        String process=Application.getProcessName();
+        String process=currentProcessName();
         if(CastSync.PROCESS.equals(process)){
             startCastProcess();
             return;
