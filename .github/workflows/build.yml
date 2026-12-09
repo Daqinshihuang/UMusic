@@ -34,16 +34,18 @@ jobs:
         run: python3 tools/render_module_readme.py
       - name: Build and verify APK
         env:
-          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
-          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          SIGNING_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -n "$RELEASE_KEYSTORE" ]]; then
-            printf '%s' "$RELEASE_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          if [[ -n "$KEYSTORE_B64" ]]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
           else
             if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-              echo 'Tagged releases require the persistent RELEASE_KEYSTORE secret' >&2
+              echo 'Tagged releases require the persistent KEYSTORE_B64 secret' >&2
               exit 1
             fi
             SIGNING_PASSWORD=$(openssl rand -hex 24)

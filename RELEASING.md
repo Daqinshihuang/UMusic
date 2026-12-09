@@ -2,7 +2,7 @@
 
 1. 更新 `release.json` 与 `RELEASE_NOTES.md`，运行契约回归。
 2. 确认 README 的宿主版本与验证边界准确，不提交私钥、抓包、设备截图或个人数据。**分发仓库的 README 与 SUMMARY 不需要手动维护**：`tools/render_module_readme.py` 从本仓库 README 渲染，发布时自动推送。
-3. GitHub Secrets：`RELEASE_KEYSTORE`（Base64 JKS）、`SIGNING_PASSWORD`、`MODULE_REPO_TOKEN`（需对个人分发仓库有 `contents:write`；官方收录仓库通过组织令牌或后续登记流程处理）。
+3. GitHub Secrets：`KEYSTORE_B64`（Base64 JKS）、`KEY_ALIAS`、`KEYSTORE_PASSWORD`、`KEY_PASSWORD`、`MODULE_REPO_TOKEN`（需对个人分发仓库有 `contents:write`；官方收录仓库通过组织令牌或后续登记流程处理）。前四项与 Sesame-F 使用同一套签名密钥材质，填写其现有值即可；GitHub 不允许读取已保存的 Secret，需在仓库设置中手动添加或由维护者导入。
 4. push `main` 触发构建；push `v2.0.0` 类标签触发发布，三处使用同一 APK 字节及 SHA256SUMS。
 
 ## 三个仓库的分工
