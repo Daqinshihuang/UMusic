@@ -28,7 +28,7 @@ U音助手是 QQ 音乐净化模块：开屏、摇一摇、蒙层、我的页及
 
 ## 安装与使用
 
-1. 从本仓库 Releases 下载 APK。
+1. 从本仓库 Releases 或 Xposed 模块商店（`io.github.daqinshihuang.umusic`）下载 APK。
 2. 在 LSPosed、LSPatch、NPatch、FPA 等框架中启用 **U音助手**，作用域设为 QQ 音乐（`com.tencent.qqmusic`），然后重启宿主。APK 同时携带 libxposed API 102 与传统 Xposed API 82～93 入口，框架会按自身支持的方式加载，无需选择版本。
 3. 打开宿主「我的」→ 右上角更多 → 原设置下一行「U音助手设置」，按需开启功能。
 

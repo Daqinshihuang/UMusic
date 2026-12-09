@@ -1,0 +1,108 @@
+name: Release to Xposed-Modules-Repo
+
+# 主仓库的 Android CI 完成标签构建后，把同一批 APK 同步到
+# Xposed-Modules-Repo/io.github.daqinshihuang.umusic。
+# 若模块仓库已存在同名 Release，则覆盖资产；否则创建 22-1.0.0 形式的标签与 Release。
+on:
+  workflow_run:
+    workflows: ["Android CI"]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      MAIN_REPO: Daqinshihuang/UMusic
+      XPOSED_REPO: Xposed-Modules-Repo/io.github.daqinshihuang.umusic
+    steps:
+      - name: Resolve latest release tag
+        id: rel
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=$(gh release list --repo "$MAIN_REPO" --limit 1 --json tagName --jq '.[0].tagName')
+          if [ -z "$TAG" ]; then
+            echo "no release found in $MAIN_REPO"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download signed APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          gh release download "${{ steps.rel.outputs.tag }}" \
+            --repo "$MAIN_REPO" --dir apks --pattern '*.apk'
+          ls -l apks
+
+      - name: Read versionCode / versionName from APK
+        id: ver
+        run: |
+          set -euo pipefail
+          APK=$(ls apks/*.apk | head -n 1)
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$AAPT" ]; then
+            echo "aapt not found"
+            exit 1
+          fi
+          BADGING=$("$AAPT" dump badging "$APK" | head -n 1)
+          VERSION_CODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+          VERSION_NAME=$(echo "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          if [ -z "$VERSION_CODE" ] || [ -z "$VERSION_NAME" ]; then
+            echo "failed to parse version from APK"
+            exit 1
+          fi
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+
+      - name: Prepare release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release view "${{ steps.rel.outputs.tag }}" \
+            --repo "$MAIN_REPO" --json body --jq .body > notes.md
+          wc -c notes.md
+
+      - name: Create or update release in Xposed-Modules-Repo
+        env:
+          GH_TOKEN: ${{ secrets.LSPOSED_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "Missing secret LSPOSED_REPO_TOKEN" >&2
+            exit 2
+          fi
+          TAG="${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.name }}"
+
+          ORIGINAL_DATE=$(gh api repos/$MAIN_REPO/commits/${{ steps.rel.outputs.tag }} \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            --jq '.commit.committer.date')
+
+          if gh release view "$TAG" --repo "$XPOSED_REPO" >/dev/null 2>&1; then
+            echo "release $TAG already exists, uploading assets"
+            gh release upload "$TAG" apks/*.apk --repo "$XPOSED_REPO" --clobber
+          else
+            echo "creating release $TAG"
+            GIT_CRED='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+            git -c credential.helper= -c credential.helper="$GIT_CRED" \
+              clone "https://github.com/${XPOSED_REPO}.git" xposed_repo
+            cd xposed_repo
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            GIT_COMMITTER_DATE="$ORIGINAL_DATE" git tag -f -a "$TAG" -m "Release $TAG"
+            git -c credential.helper= -c credential.helper="$GIT_CRED" push -f origin "$TAG"
+            gh release create "$TAG" ../apks/*.apk \
+              --repo "$XPOSED_REPO" \
+              --verify-tag \
+              --title "${{ steps.ver.outputs.name }}" \
+              --notes-file ../notes.md
+          fi
