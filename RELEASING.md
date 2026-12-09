@@ -3,7 +3,7 @@
 1. 更新 `release.json` 与 `RELEASE_NOTES.md`，运行契约回归。
 2. 确认 README 的宿主版本与验证边界准确，不提交私钥、抓包、设备截图或个人数据。**分发仓库的 README 与 SUMMARY 不需要手动维护**：`tools/render_module_readme.py` 从本仓库 README 渲染，发布时自动推送。
 3. GitHub Secrets：`KEYSTORE_B64`（Base64 JKS）、`KEY_ALIAS`、`KEYSTORE_PASSWORD`、`KEY_PASSWORD`、`MODULE_REPO_TOKEN`（需对个人分发仓库有 `contents:write`；官方收录仓库通过组织令牌或后续登记流程处理）。前四项与 Sesame-F 使用同一套签名密钥材质，填写其现有值即可；GitHub 不允许读取已保存的 Secret，需在仓库设置中手动添加或由维护者导入。
-4. push `main` 触发构建；push `v2.0.0` 类标签触发发布，三处使用同一 APK 字节及 SHA256SUMS。
+4. push `main` 触发构建；push `v1.0.0` 类标签触发发布，三处使用同一 APK 字节及 SHA256SUMS。
 
 ## 三个仓库的分工
 
@@ -15,8 +15,8 @@
 
 标签命名不同，脚本按各自的规范生成：
 
-- 源码仓：`v<versionName>`，如 `v2.0.0`，由推送的标签触发；
-- 分发仓：`<versionCode>-<versionName>`，如 `100-2.0.0`，跟随 Xposed-Modules-Repo 的惯例。**模块 tag 只从 `release.json` 生成，不沿用触发 CI 的 ref**，打错源码标签会直接报错退出，不会产出编号错误的模块版本。
+- 源码仓：`v<versionName>`，如 `v1.0.0`，由推送的标签触发；
+- 分发仓：`<versionCode>-<versionName>`，如 `1-1.0.0`，跟随 Xposed-Modules-Repo 的惯例。**模块 tag 只从 `release.json` 生成，不沿用触发 CI 的 ref**，打错源码标签会直接报错退出，不会产出编号错误的模块版本。
 
 `tools/publish_release.py` 每次都是**对账**而非创建：缺 Release 就建，已有就更新标题与正文，附件只在缺失或大小不同时才上传。因此部分失败后重跑可以修复状态，不会卡在「Release 已存在」。
 
