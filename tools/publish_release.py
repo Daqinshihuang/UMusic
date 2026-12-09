@@ -1,32 +1,20 @@
 #!/usr/bin/env python3
-"""Publishes the CI artifact to all three repositories, or re-syncs an existing release.
+"""Publishes the built APK to this repository's GitHub Release.
 
-Three repositories take part, and they do not share a tag convention:
+The source repository is the only distribution point, mirroring the Sesame-F
+model: pushing a ``v<version>`` tag builds the APK and writes the release in the
+same repository. There is no second module repository and no versionCode-based
+module tag.
 
-* the source repository carries the code and uses ``v<version>`` (``v1.8``);
-* the official listing (Xposed-Modules-Repo) is what LSPosed and Vector read, and uses
-  ``<versionCode>-<versionName>`` (``19-1.8``), the convention that repository expects;
-* the personal repository is a mirror that keeps working if the listing is ever removed,
-  and uses the same tag as the listing.
-
-Both module tags are derived from ``release.json``, never from the ref that triggered the
-run, so a mistyped source tag cannot produce a module release with the wrong number.
-
-Every step reconciles instead of creating: a repository whose release is missing gets one,
-an existing release is brought up to date, and an asset is only uploaded when it is absent
-or its size differs. Running the job again after a partial failure repairs the state.
-
-``--sync`` does not build anything. It reads the assets of the source release that already
-exists and mirrors those exact bytes, which is what a manual run should do: rebuilding on
-a branch would publish something that no tag describes.
+Every step reconciles instead of creating: a missing release is created, an
+existing release gets its title and body updated, an asset is replaced only when
+its content differs, and assets from an older naming scheme are removed. Running
+the job again after a partial failure repairs the state.
 """
-import base64
 import hashlib
 import json
 import os
 import pathlib
-import sys
-import tempfile
 import urllib.error
 import urllib.request
 
@@ -69,14 +57,6 @@ class Repo:
             detail = error.read().decode('utf-8', 'replace')[:300]
             raise SystemExit('%s %s -> %s %s' % (method, url, error.code, detail))
 
-    def download(self, url, destination):
-        request = urllib.request.Request(
-            url, headers={'Authorization': 'Bearer ' + self.token,
-                          'Accept': 'application/octet-stream'})
-        with urllib.request.urlopen(request) as response:
-            destination.write_bytes(response.read())
-        return destination
-
     def release(self, tag):
         try:
             return self.call('/releases/tags/' + tag)
@@ -84,9 +64,6 @@ class Repo:
             return None
 
     def create_release(self, tag, title, notes):
-        # Creating a release also creates the tag at the default branch when it is absent,
-        # which is all a distribution repository needs: its tag marks a documentation
-        # snapshot, and the artifact is what users actually install.
         return self.call('/releases', {
             'tag_name': tag,
             'name': title,
@@ -108,36 +85,15 @@ class Repo:
         for asset in release.get('assets', []):
             if asset['name'] != name:
                 continue
-            same = asset['size'] == len(data) and asset.get('digest') in (None, digest)
-            if same:
+            if asset['size'] == len(data) and asset.get('digest') in (None, digest):
                 return 'present'
             self.call('/releases/assets/%d' % asset['id'], method='DELETE')
         self.call('/releases/%d/assets?name=%s' % (release['id'], name),
                   data, 'POST', absolute=UPLOADS, raw=True)
         return 'uploaded'
 
-    def sync_documents(self):
-        """Pushes the rendered README and SUMMARY to one distribution repository."""
-        readme = (ROOT / 'tools' / 'module-README.md').read_bytes()
-        summary = (ROOT / 'tools' / 'module-SUMMARY.txt').read_bytes()
-        for name, content in (('README.md', readme), ('SUMMARY', summary)):
-            try:
-                sha = self.call('/contents/' + name)['sha']
-            except SystemExit:
-                sha = None
-            payload = {
-                'message': 'Describe the %s release' % CONFIG['version_name'],
-                'content': base64.b64encode(content).decode(),
-            }
-            if sha:
-                payload['sha'] = sha
-            self.call('/contents/' + name, payload, 'PUT')
-            print('  %s: %s synced' % (self.slug, name))
 
-
-def publish(repo, tag, title, notes, assets, require_tag, prune=True):
-    if require_tag and repo.release(tag) is None:
-        raise SystemExit('%s: tag %s has no release to publish from' % (repo.slug, tag))
+def publish(repo, tag, title, notes, assets):
     release = repo.release(tag)
     if release is None:
         release = repo.create_release(tag, title, notes)
@@ -147,89 +103,28 @@ def publish(repo, tag, title, notes, assets, require_tag, prune=True):
         print('  %s: release %s reconciled' % (repo.slug, tag))
     for path in assets:
         print('  %s: %s %s' % (repo.slug, path.name, repo.upload(release, path)))
-    if prune:
-        keep = {path.name for path in assets}
-        current = repo.release(tag) or release
-        for asset in current.get('assets', []):
-            if asset['name'] not in keep:
-                repo.call('/releases/assets/%d' % asset['id'], method='DELETE')
-                print('  %s: removed stale asset %s' % (repo.slug, asset['name']))
-    return release
-
-
-def source_assets(repo, tag, folder):
-    """Downloads the assets of an existing source release, so a sync copies real bytes."""
-    release = repo.release(tag)
-    if release is None:
-        raise SystemExit('%s has no release for %s: publish it first' % (repo.slug, tag))
-    paths = []
-    for asset in release.get('assets', []):
-        destination = folder / asset['name']
-        repo.download(asset['url'], destination)
-        paths.append(destination)
-        print('  downloaded %s (%d bytes)' % (asset['name'], destination.stat().st_size))
-    return paths
+    keep = {path.name for path in assets}
+    current = repo.release(tag) or release
+    for asset in current.get('assets', []):
+        if asset['name'] not in keep:
+            repo.call('/releases/assets/%d' % asset['id'], method='DELETE')
+            print('  %s: removed stale asset %s' % (repo.slug, asset['name']))
 
 
 def main():
-    sync_only = '--sync' in sys.argv or os.environ.get('SYNC_ONLY') == '1'
-    source = require('GITHUB_REPOSITORY')
-    source_token = require('GITHUB_TOKEN')
-    module_token = os.environ.get('MODULE_REPO_TOKEN')
-
-    # The source tag is what the caller named; the module tags come from release.json and
-    # must agree with it, or a mistyped tag would publish a mislabelled module release.
-    tag = os.environ.get('GITHUB_REF_NAME', '')
+    repo = Repo(require('GITHUB_REPOSITORY'), require('GITHUB_TOKEN'))
     expected = 'v' + CONFIG['version_name']
+    tag = os.environ.get('GITHUB_REF_NAME', '')
     if not tag.startswith('v'):
         tag = expected
     if tag != expected:
         raise SystemExit('tag %s does not match release.json (%s)' % (tag, expected))
-
-    module_tag = '%s-%s' % (CONFIG['version_code'], CONFIG['version_name'])
-    title = CONFIG['title'] + ' ' + tag
-    module_title = CONFIG['version_name']
-    notes = (ROOT / 'RELEASE_NOTES.md').read_text()
-
-    source_repo = Repo(source, source_token)
-    if module_token:
-        module_repos = []
-        official = Repo('Xposed-Modules-Repo/%s' % CONFIG['package'], module_token)
-        try:
-            # Probe before publishing: the official listing only accepts writes after it has
-            # been created by a submission, and a token that cannot see it must not abort the
-            # personal mirror.
-            official.call('')
-            module_repos.append(official)
-        except SystemExit:
-            print('official listing %s is not writable yet: skipping' % official.slug)
-        module_repos.append(Repo(CONFIG['module_repository'], module_token))
-    else:
-        module_repos = []
-        print('MODULE_REPO_TOKEN is not set: publishing the source release only')
-
-    if sync_only:
-        print('sync %s -> %s' % (tag, module_tag))
-        with tempfile.TemporaryDirectory() as folder:
-            assets = source_assets(source_repo, tag, pathlib.Path(folder))
-            if not assets:
-                raise SystemExit('%s release %s carries no assets' % (source, tag))
-            for repo in module_repos:
-                print('distribution %s (%s)' % (repo.slug, module_tag))
-                publish(repo, module_tag, module_title, notes, assets, require_tag=False)
-                repo.sync_documents()
-    else:
-        assets = sorted(p for p in (ROOT / 'dist').iterdir() if p.is_file())
-        if not assets:
-            raise SystemExit('dist/ is empty: nothing to publish')
-        print('publish %s (%s)' % (source, tag))
-        publish(source_repo, tag, title, notes, assets, require_tag=False)
-        for repo in module_repos:
-            print('distribution %s (%s)' % (repo.slug, module_tag))
-            publish(repo, module_tag, module_title, notes, assets, require_tag=False)
-            repo.sync_documents()
-
-    print('%s is now published to all three repositories' % CONFIG['version_name'])
+    assets = sorted(p for p in (ROOT / 'dist').iterdir() if p.is_file())
+    if not assets:
+        raise SystemExit('dist/ is empty: nothing to publish')
+    publish(repo, tag, CONFIG['title'] + ' ' + tag,
+            (ROOT / 'RELEASE_NOTES.md').read_text(), assets)
+    print('%s is published to %s' % (CONFIG['version_name'], repo.slug))
 
 
 if __name__ == '__main__':

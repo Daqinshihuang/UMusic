@@ -114,13 +114,13 @@ python3 -m pip install -r requirements-build.txt
 python3 tools/build.py
 ```
 
-依赖版本、下载地址和 SHA-256 在 `tools/dependencies.json`；工具下载到 `.tools/`，不依赖维护者设备路径。产物为 `build/umusic.apk`。普通本地构建使用测试证书；正式 CI 使用 GitHub Secrets 中的独立签名密钥。推送 `v*` 标签后，同一份 APK 与 SHA256SUMS 先发布到源码仓库；配置 `MODULE_REPO_TOKEN` 并登记分发仓库后，才会同步到个人仓库与官方收录仓库，详见 [发布说明](RELEASING.md)。
+依赖版本、下载地址和 SHA-256 在 `tools/dependencies.json`；工具下载到 `.tools/`，不依赖维护者设备路径。产物为 `build/umusic.apk`。普通本地构建使用测试证书；正式 CI 使用 GitHub Secrets 中的独立签名密钥。推送 `v*` 标签后，APK 与校验文件发布到本仓库 Releases，详见 [发布说明](RELEASING.md)。
 
 ## 独立发行说明
 
 - 包名与上游不同，新旧包名无法原地覆盖；上游用户迁移时请先在框架中停用上游模块，再安装并启用 U音助手，且不要同时启用两份模块。
 - 本版本使用独立签名，不继承上游签名；请先备份上游配置，本版本不读取上游数据。
-- 上游的官方收录记录、Release 与包名迁移历史不适用于本仓库；本仓库尚未提交官方模块仓库收录。
+- 上游的官方收录记录、Release 与包名迁移历史不适用于本仓库；本项目采用单仓库发布，下载与更新都只在本仓库 Releases。
 
 ## 特别说明
 
