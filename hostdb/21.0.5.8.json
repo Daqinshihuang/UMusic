@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "versionName": "21.0.5.8",
+  "source": "generated",
+  "verified": false,
+  "createdAt": 0,
+  "hooks": {
+    "splash.gate": "com/tencent/qqmusic/business/ad/splash/f#a",
+    "search.hot_ad": "com/tencent/qqmusic/fragment/search/q#i1",
+    "search.yuanbao": "com/tencent/qqmusic/fragment/search/OnlineSearchFragment#U4",
+    "search.ai_logo": "com/tencent/qqmusic/fragment/search/OnlineSearchFragment#E5",
+    "vip.remind": "com/tencent/qqmusic/dialog/vipremind/f#q",
+    "player.bottom.enqueue": "com.tencent.qqmusic.business.playernew.view.playersong.guidepop.y#d7(com.tencent.qqmusic.business.playernew.view.playersong.guidepop.GuidePopEvent)",
+    "player.bottom.type": "com.tencent.qqmusic.business.playernew.view.playersong.guidepop.GuidePopEvent#d()",
+    "player.bottom.show": "com.tencent.qqmusic.business.playernew.view.playersong.guidepop.GuidePopEvent#h()",
+    "cast.event": "com.tencent.qqmusicplayerprocess.audio.playlist.w#s4(android.content.Intent)",
+    "cast.song": "com.tencent.qqmusicplayerprocess.audio.playlist.w#p3()",
+    "cast.song_id": "com.tencent.qqmusicplayerprocess.songinfo.SongInfo#I2()",
+    "cast.state": "com.tencent.qqmusicplayerprocess.audio.playlist.w#x6(int)",
+    "cast.progress": "com.tencent.qqmusicplayerprocess.audio.playlist.w#k2()",
+    "cast.resume": "com.tencent.qqmusicplayerprocess.audio.playlist.w$b#run()",
+    "cast.play": "com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnp#play(com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnpDevice)",
+    "cast.pause": "com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnp#pause(com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnpDevice)"
+  },
+  "version": "21.0.5.8",
+  "apk": {
+    "size": 197762836,
+    "md5": "2142C1968A2760F22DE5D1D6386951CC"
+  }
+}
