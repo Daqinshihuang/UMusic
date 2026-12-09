@@ -193,8 +193,17 @@ def main():
 
     source_repo = Repo(source, source_token)
     if module_token:
-        module_repos = [Repo('Xposed-Modules-Repo/%s' % CONFIG['package'], module_token),
-                        Repo(CONFIG['module_repository'], module_token)]
+        module_repos = []
+        official = Repo('Xposed-Modules-Repo/%s' % CONFIG['package'], module_token)
+        try:
+            # Probe before publishing: the official listing only accepts writes after it has
+            # been created by a submission, and a token that cannot see it must not abort the
+            # personal mirror.
+            official.call('')
+            module_repos.append(official)
+        except SystemExit:
+            print('official listing %s is not writable yet: skipping' % official.slug)
+        module_repos.append(Repo(CONFIG['module_repository'], module_token))
     else:
         module_repos = []
         print('MODULE_REPO_TOKEN is not set: publishing the source release only')
