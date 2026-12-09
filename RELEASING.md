@@ -16,7 +16,7 @@
 标签命名不同，脚本按各自的规范生成：
 
 - 源码仓：`v<versionName>`，如 `v1.0.0`，由推送的标签触发；
-- 分发仓：`<versionCode>-<versionName>`，如 `1-1.0.0`，跟随 Xposed-Modules-Repo 的惯例。**模块 tag 只从 `release.json` 生成，不沿用触发 CI 的 ref**，打错源码标签会直接报错退出，不会产出编号错误的模块版本。
+- 分发仓：`<versionCode>-<versionName>`，如 `22-1.0.0`，跟随 Xposed-Modules-Repo 的惯例。**模块 tag 只从 `release.json` 生成，不沿用触发 CI 的 ref**，打错源码标签会直接报错退出，不会产出编号错误的模块版本。
 
 `tools/publish_release.py` 每次都是**对账**而非创建：缺 Release 就建，已有就更新标题与正文，附件只在缺失或大小不同时才上传。因此部分失败后重跑可以修复状态，不会卡在「Release 已存在」。
 

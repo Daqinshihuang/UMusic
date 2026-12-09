@@ -1,6 +1,6 @@
 # U音助手 1.0.0
 
-首个正式版本（versionCode 1）。
+首个正式版本（versionCode 22，与上游 UMusic 对齐）。
 
 - **独立身份**：包名为 `io.github.daqinshihuang.umusic`，应用名与模块入口统一为「U音助手」，配置与状态不与上游共享。
 - **融合 QMHelper**：新增搜索页快捷入口与推荐词净化、首页自动刷新抑制、长按自由复制、关闭 QQ 音乐锁屏。
