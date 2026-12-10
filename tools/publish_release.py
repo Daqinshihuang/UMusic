@@ -92,6 +92,13 @@ class Repo:
                   data, 'POST', absolute=UPLOADS, raw=True)
         return 'uploaded'
 
+    def remove_same_tag_drafts(self, tag, keep_id):
+        """Drop stale drafts left by an interrupted ``gh release create``."""
+        for item in self.call('/releases?per_page=100'):
+            if item.get('draft') and item.get('tag_name') == tag and item['id'] != keep_id:
+                self.call('/releases/%d' % item['id'], method='DELETE')
+                print('  %s: removed duplicate draft %s (%d)' % (self.slug, tag, item['id']))
+
 
 def publish(repo, tag, title, notes, assets):
     release = repo.release(tag)
@@ -109,6 +116,7 @@ def publish(repo, tag, title, notes, assets):
         if asset['name'] not in keep:
             repo.call('/releases/assets/%d' % asset['id'], method='DELETE')
             print('  %s: removed stale asset %s' % (repo.slug, asset['name']))
+    repo.remove_same_tag_drafts(tag, release['id'])
 
 
 def main():
