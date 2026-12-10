@@ -24,6 +24,7 @@ public final class Entry extends XposedModule {
     private final Map<String,Stat> stats=new LinkedHashMap<>();
     private long lastWrite;
     private final java.util.concurrent.atomic.AtomicBoolean startupNoticeHandled = new java.util.concurrent.atomic.AtomicBoolean();
+    private final java.util.concurrent.atomic.AtomicBoolean crashLogger = new java.util.concurrent.atomic.AtomicBoolean();
     private volatile boolean toastShown;
     private volatile boolean startupComplete;
     private final android.os.Handler main=new android.os.Handler(android.os.Looper.getMainLooper());
@@ -43,6 +44,15 @@ public final class Entry extends XposedModule {
         try{return (String)Class.forName("android.app.ActivityThread").getMethod("currentProcessName").invoke(null);}catch(Throwable ignored){}
         try{return (String)Application.class.getMethod("getProcessName").invoke(null);}catch(Throwable ignored){}
         return null;
+    }
+    /** Chains the host crash handler so an exception reaches the launcher log first. */
+    private void installCrashLogger(){
+        if(!crashLogger.compareAndSet(false,true))return;
+        final Thread.UncaughtExceptionHandler previous=Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread,error)->{
+            try{ModuleLog.error("未捕获异常："+thread.getName(),error);}catch(Throwable ignored){}
+            if(previous!=null)previous.uncaughtException(thread,error);
+        });
     }
     @Override public void onPackageLoaded(XposedModuleInterface.PackageLoadedParam p) {
         if (!"com.tencent.qqmusic".equals(p.getPackageName())) return;
@@ -71,13 +81,16 @@ public final class Entry extends XposedModule {
                         prefs=context.getSharedPreferences("umusic-purify",Context.MODE_PRIVATE);
                         registerToast((Application)c.getThisObject());
                         flush(true);
+                        ModuleLog.attach(context);
+                        installCrashLogger();
+                        ModuleLog.run("模块已注入，进程 "+currentProcessName()+"，pid "+android.os.Process.myPid());
                     }catch(Throwable t){Log.w(TAG,"context capture failed",t);}
                     return result;
                 }
             });
             try {
                 Object app=Class.forName("android.app.ActivityThread").getDeclaredMethod("currentApplication").invoke(null);
-                if(app instanceof Application){context=(Context)app;registerToast((Application)app);}
+                if(app instanceof Application){context=(Context)app;ModuleLog.attach(context);registerToast((Application)app);}
             } catch(Throwable ignored) {}
             if(context!=null)prefs=context.getSharedPreferences("umusic-purify",Context.MODE_PRIVATE);
             // Hooks capture their feature state immediately; only the storage-backed parts
@@ -88,7 +101,7 @@ public final class Entry extends XposedModule {
             installDiagnostics();
             if(ready)startHostResolution();
             else scheduleResolverInit(context);
-        }catch(Throwable t){Log.e(TAG,"module initialization failed",t);}
+        }catch(Throwable t){Log.e(TAG,"module initialization failed",t);ModuleLog.error("模块初始化失败",t);}
         finally { startupComplete = true; }
     }
     private void startCastProcess(){
@@ -348,8 +361,8 @@ public final class Entry extends XposedModule {
     synchronized void installed(String feature){state(feature).installed++;}
     synchronized void entered(String feature){state(feature).entered++;flush(false);}
     synchronized void hit(String feature){state(feature).hits++;flush(false);}
-    synchronized void warning(String feature,String target,Throwable error){state(feature).error+=target+": "+error.getClass().getSimpleName()+"; ";Log.w(TAG,target,error);}
-    synchronized void note(String feature,String detail){state(feature).error+=detail+"; ";}
+    synchronized void warning(String feature,String target,Throwable error){state(feature).error+=target+": "+error.getClass().getSimpleName()+"; ";Log.w(TAG,target,error);ModuleLog.error(feature+" "+target,error);}
+    synchronized void note(String feature,String detail){state(feature).error+=detail+"; ";ModuleLog.run(feature+": "+detail);}
     /**
      * The method hostdb recorded for one role, or null when nothing is known.
      *
@@ -383,6 +396,7 @@ public final class Entry extends XposedModule {
                     Stat s=state(feature);s.entered++;
                     if(!enabled(feature)){flush(false);return c.proceed();}
                     s.hits++; if(s.hits<=3)Log.i(TAG,"blocked "+feature+" "+c.getExecutable());
+                    if(s.hits==1)ModuleLog.run("已拦截 "+feature+"："+owner+"#"+name);
                     flush(false);return value;
                 }
             });state(feature).installed++;
@@ -492,7 +506,7 @@ public final class Entry extends XposedModule {
                 }
             });state("mine").installed++;
         }catch(Throwable t){state("mine").error+="Q: "+t.getClass().getSimpleName();}
-        Log.i(TAG,"installed "+report());flush(true);
+        Log.i(TAG,"installed "+report());ModuleLog.run("功能注册完成");flush(true);
     }
     /**
      * Hooks the splash decision method, discovered without relying on its class name.
@@ -586,7 +600,7 @@ public final class Entry extends XposedModule {
     }
     private synchronized String report(){
         JSONObject root=new JSONObject();try{
-            root.put("module","U音助手 1.0.0");root.put("pid",android.os.Process.myPid());root.put("signTasks",SignTasks.diagnostics());root.put("dailySignResult",DailySign.status());root.put("dailySignStreak",DailySign.streak());root.put("accountEventsReady",DailySign.accountEventsReady());
+            root.put("module","U音助手 "+BuildConfig.VERSION_NAME);root.put("pid",android.os.Process.myPid());root.put("signTasks",SignTasks.diagnostics());root.put("dailySignResult",DailySign.status());root.put("dailySignStreak",DailySign.streak());root.put("accountEventsReady",DailySign.accountEventsReady());
             root.put("adaptation","actual_hook_registration");root.put("time",System.currentTimeMillis());root.put("toastShown",toastShown);root.put("lifecycleRegistered",lifecycleRegistered.get());
             root.put("hostVersion",HostResolver.installedVersionCode(context));root.put("hostAdapted",resolver!=null&&resolver.peek()!=null);root.put("hostResolve",resolver==null?("none/"+resolveFailure):resolver.state());
             root.put("hostAdaptMs",resolver==null?-1:resolver.lastElapsedMs());root.put("hostAdaptFrom",resolver==null?"":resolver.lastSource());

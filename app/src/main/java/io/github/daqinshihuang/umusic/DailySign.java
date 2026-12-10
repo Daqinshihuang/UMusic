@@ -144,6 +144,7 @@ final class DailySign {
             if(!Objects.equals(hash,currentAccount())){discard(request);maybe(app);return;}
             int id=(Integer)dispatch.invoke(null,req,callback);
             if(id<=0)finish(app,request,false,"签到失败：请求未派发");
+            else ModuleLog.capture("doSignIn 请求已派发 id="+id);
         }catch(Throwable t){
             if(pending!=null)finish(app,pending,false,"签到失败："+t.getClass().getSimpleName());
             else {status="签到失败："+t.getClass().getSimpleName();notify(app,status);}
@@ -157,7 +158,7 @@ final class DailySign {
     private static String hash(String uin)throws Exception{byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(uin.getBytes(StandardCharsets.UTF_8));StringBuilder s=new StringBuilder();for(byte b:digest)s.append(String.format(Locale.ROOT,"%02x",b&255));return s.toString();}
     private static final class Result {final boolean success;final String message;Result(boolean s,String m){success=s;message=m;}}
     private static Result parseResponse(Object response)throws Throwable{
-        int network=(Integer)respCode.invoke(response);if(network!=0)return new Result(false,"签到失败：网络码 "+network);
+        int network=(Integer)respCode.invoke(response);if(network!=0){ModuleLog.capture("doSignIn 回执 网络码="+network);return new Result(false,"签到失败：网络码 "+network);}
         // Prefer decoded module response; raw response is used only if the transport did not convert it.
         Object mr=UiFeatures.field(response,"g");
         if(mr!=null){
@@ -168,7 +169,8 @@ final class DailySign {
             if(data==null){Object parsed=UiFeatures.invoke(sub,"d");if(parsed!=null)data=parsed;}
             return classify(code,data==null?null:new JSONObject(data.toString()));
         }
-        byte[] bytes=(byte[])respBytes.invoke(response);if(bytes==null||bytes.length==0)return new Result(false,"签到失败：回执为空");
+        byte[] bytes=(byte[])respBytes.invoke(response);if(bytes==null||bytes.length==0){ModuleLog.capture("doSignIn 回执 空响应");return new Result(false,"签到失败：回执为空");}
+        ModuleLog.capture("doSignIn 回执 网络码=0 字节="+bytes.length);
         JSONObject all=new JSONObject(new String(bytes,StandardCharsets.UTF_8));
         if(!all.has("code")||all.optInt("code",-1)!=0)return new Result(false,"签到失败：顶层回执异常");
         JSONObject sub=all.optJSONObject("req_0");if(sub==null)return new Result(false,"签到失败：缺少签到回执");
@@ -226,6 +228,7 @@ final class DailySign {
                         }
                     }
                 }catch(Throwable e){error="回执解析失败";}
+                ModuleLog.capture(service+"#"+operation+" code="+code+(error==null?"":" error="+error));
                 final int c=code;final JSONObject d=data;final String e=error;main.post(()->reply.result(c,d,e));
             }return null;
         });

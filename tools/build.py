@@ -7,12 +7,16 @@ out=ROOT/'build';out.mkdir(exist_ok=True)
 dl=pathlib.Path(os.environ.get('DL',ROOT/'.tools'))
 def generate_build_config(root,out,debug):
     # Generated, never checked in: the mode is a property of this build, not of the source.
+    import json as _json
+    release=_json.loads((root/'release.json').read_text())
     src=out/'BuildConfig.java'
     src.write_text(
         'package io.github.daqinshihuang.umusic;\n'
         'final class BuildConfig {\n'
         '    static final boolean DEBUG = %s;\n'
-        '}\n' % ('true' if debug else 'false'))
+        '    static final String VERSION_NAME = %s;\n'
+        '    static final int VERSION_CODE = %d;\n'
+        '}\n' % ('true' if debug else 'false', _json.dumps(release['version_name']), release['version_code']))
     print('build mode','debug' if debug else 'release')
     return src
 

@@ -27,6 +27,8 @@ src('android.view.MotionEvent','package android.view;public class MotionEvent{}'
 src('android.net.Uri','''package android.net; public class Uri {private java.net.URI uri;
 public static Uri parse(String value){Uri result=new Uri();result.uri=java.net.URI.create(value);return result;}
 public String getPath(){return uri.getPath();}}''')
+# Logging is a side channel; the hook tests only need the capture calls to be compile-time no-ops.
+src('io.github.daqinshihuang.umusic.ModuleLog','''package io.github.daqinshihuang.umusic;final class ModuleLog{static void run(String s){}static void capture(String s){}static void error(String s,Throwable t){}static void attach(android.content.Context c){}}''')
 src(PULL+'.z','''package com.tencent.qqmusic.fragment.mymusic.my.mytabpull;
 public class z {public String type="",url="",title="",pull="",release="";
 public String e(){return url;} public String j(){return type;} public String i(){return title;}
