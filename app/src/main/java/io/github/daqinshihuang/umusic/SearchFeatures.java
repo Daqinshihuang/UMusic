@@ -25,8 +25,15 @@ final class SearchFeatures {
     private static final String[] YUANBAO_NAMES={"U4","P4"};
 
     static void install(Entry m,ClassLoader cl){
-        for(String name:YUANBAO_NAMES){
-            UiFeatures.registerRecorded("search.yuanbao","yuanbao",ONLINE,name,void.class,c->{
+        // Both names are registered independently. Registering them through the recorded
+        // role made the second attempt overwrite the first one's mapping, so a build where
+        // only one name is meaningful could end up hooking the wrong method. The recorded
+        // name, when the version record supplies one, is added as a third candidate.
+        java.util.Set<String> names=new java.util.LinkedHashSet<>(java.util.Arrays.asList(YUANBAO_NAMES));
+        String recorded=m.recordedMethod("search.yuanbao",ONLINE);
+        if(recorded!=null&&!recorded.isEmpty())names.add(recorded);
+        for(String name:names){
+            UiFeatures.register("yuanbao",ONLINE,name,void.class,c->{
                 Object page=c.getThisObject();
                 Object result=c.proceed();
                 if(m.enabled("yuanbao")){m.entered("yuanbao");hideEntrance(page);m.hit("yuanbao");}

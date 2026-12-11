@@ -62,12 +62,12 @@ python3 tools/build.py
 - 模块仓库：https://github.com/Xposed-Modules-Repo/io.github.daqinshihuang.umusic
 - 首发 Release：`22-1.0.0`
 
-`.github/workflows/sync-lsposed-repo.yml` 参考芝麻粒-F 的流程：主仓库标签构建完成后，下载主仓库 Release 中的 APK，读取其 versionCode/versionName，在模块仓库创建或更新 `<versionCode>-<versionName>` 标签与 Release。首次同步的 README、SUMMARY、LICENSE 与 `22-1.0.0` 已手动推送。
+`.github/workflows/sync-lsposed-repo.yml` 的流程：主仓库标签构建完成后，下载主仓库 Release 中的 APK，读取其 versionCode/versionName，在模块仓库创建或更新 `<versionCode>-<versionName>` 标签与 Release。首次同步的 README、SUMMARY、LICENSE 与 `22-1.0.0` 已手动推送。
 
 需要在 `Daqinshihuang/UMusic` 的 Actions Secrets 中配置：
 
 | Secret | 内容 |
 | --- | --- |
-| `LSPOSED_REPO_TOKEN` | 对 `Xposed-Modules-Repo/io.github.daqinshihuang.umusic` 有 `contents:write` 的 GitHub Token，可与芝麻粒-F 使用同一个值 |
+| `LSPOSED_REPO_TOKEN` | 对 `Xposed-Modules-Repo/io.github.daqinshihuang.umusic` 有 `contents:write` 的 GitHub Token |
 
-模块仓库的 Repository description 必须在网页端填写为模块显示名（官方机器人明确说明 API 权限不足），否则不会出现在模块商店列表。官方机器人也会扫描主仓库 Release，CI 同步用于消除扫描延迟；两者重复发布同一 `22-1.0.0` 时以覆盖方式处理。
+模块仓库的 Repository description 必须在网页端填写为模块显示名（官方机器人明确说明 API 权限不足），否则不会出现在模块商店列表。官方机器人也会扫描主仓库 Release，CI 同步用于消除扫描延迟；两者重复发布同一版本时以覆盖方式处理。

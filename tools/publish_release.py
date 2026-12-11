@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Publishes the built APK to this repository's GitHub Release.
 
-The source repository is the only distribution point, mirroring the Sesame-F
-model: pushing a ``v<version>`` tag builds the APK and writes the release in the
+The source repository is the only distribution point: pushing a ``v<version>`` tag builds the APK and writes the release in the
 same repository. There is no second module repository and no versionCode-based
 module tag.
 

@@ -1,6 +1,6 @@
 # U音助手（UMusic）
 
-当前版本 **1.0.1**，内部版本码 23。以 [TanCan1998/umusic](https://github.com/TanCan1998/umusic) 为骨架完成独立发行，并融合 [xiangfa-test/QMHelper](https://github.com/xiangfa-test/QMHelper) 的稳定功能。
+当前版本 **1.1.0**，内部版本码 24。同步上游 U 音 1.12 的元宝入口注册与 hostdb 修复，补全 QQ 音乐 21.0.6.8 的随包映射。以 [TanCan1998/umusic](https://github.com/TanCan1998/umusic) 为骨架完成独立发行，并融合 [xiangfa-test/QMHelper](https://github.com/xiangfa-test/QMHelper) 的稳定功能。
 
 U音助手是 QQ 音乐净化模块：开屏、摇一摇、蒙层、我的页及搜索广告净化，会员引导与金币入口整理、本地会员显示和音效、自动签到与领奖、入口整理与搜索净化。入口：我的 → 右上角更多 → 原设置下一行「U音助手设置」。
 
@@ -46,6 +46,7 @@ U音助手是 QQ 音乐净化模块：开屏、摇一摇、蒙层、我的页及
 
 | 宿主 | 包名 | 验证范围 |
 | --- | --- | --- |
+| QQ 音乐 21.0.6.8 / versionCode 7808 | `com.tencent.qqmusic` | 对商店 APK 的 27 个 DEX 静态提取出 15 条映射；搜索热词广告存在歧义，未写入。不是逐项真机验证 |
 | QQ 音乐 21.0.5.8 / versionCode 7758 | `com.tencent.qqmusic` | 2026-12-04 在小爱音箱上实测后台自然切歌、播放中拖动和暂停续播；真机确认设置五组。另已核对本版本播放页底部推广钩子 |
 | QQ 音乐 21.0.5.5 / versionCode 7755 | `com.tencent.qqmusic` | 2026-12-04 真机冷启动加载内置记录，播放器广告钩子 10/10 已挂载。12-01 验证远程记录拉取与冷启动开屏跳过，11-30 验证设置入口及搜索、元宝、会员和金币入口挂载 |
 | QQ 音乐 21.0.0.8 / versionCode 7708 | `com.tencent.qqmusic` | 2026-11-19 本机验证原生设置、启动 toast、下拉金币入口、本地会员与领现金入口的开关效果，以及切歌后的迷你播放器推广拦截 |

@@ -30,7 +30,7 @@ public final class SettingsActivity extends Activity {
     private static final String SOURCE = "https://github.com/Daqinshihuang/UMusic";
     private static final String LATEST = SOURCE + "/releases/latest";
     /** Verified range documented in README.md; other versions fall back to dynamic scanning. */
-    private static final String QQ_RANGE = "20.9.8.8～21.0.6.8（versionCode 7608～7768）";
+    private static final String QQ_RANGE = "20.9.8.8～21.0.6.8（versionCode 7608～7808）";
     private static final int HEADER = Color.rgb(12, 71, 58);
     private static final int ACCENT = Color.rgb(37, 212, 161);
     private static final int PAGE = Color.rgb(246, 248, 247);

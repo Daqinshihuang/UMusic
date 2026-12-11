@@ -25,6 +25,8 @@ public final class Entry extends XposedModule {
     private long lastWrite;
     private final java.util.concurrent.atomic.AtomicBoolean startupNoticeHandled = new java.util.concurrent.atomic.AtomicBoolean();
     private final java.util.concurrent.atomic.AtomicBoolean crashLogger = new java.util.concurrent.atomic.AtomicBoolean();
+    /** One install per host process, even if a framework loads both entry points. */
+    private static final java.util.concurrent.atomic.AtomicBoolean initialized = new java.util.concurrent.atomic.AtomicBoolean();
     private volatile boolean toastShown;
     private volatile boolean startupComplete;
     private final android.os.Handler main=new android.os.Handler(android.os.Looper.getMainLooper());
@@ -56,6 +58,12 @@ public final class Entry extends XposedModule {
     }
     @Override public void onPackageLoaded(XposedModuleInterface.PackageLoadedParam p) {
         if (!"com.tencent.qqmusic".equals(p.getPackageName())) return;
+        // The APK carries both the libxposed API 102 and the legacy entry. A framework that
+        // loads both would otherwise hook and sign in twice in the same process.
+        if(!initialized.compareAndSet(false,true)){
+            Log.w(TAG,"duplicate initialization ignored");
+            return;
+        }
         loader=p.getDefaultClassLoader();
         String process=currentProcessName();
         if(CastSync.PROCESS.equals(process)){
