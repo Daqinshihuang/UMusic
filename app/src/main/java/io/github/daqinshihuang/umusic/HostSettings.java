@@ -15,23 +15,21 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import org.json.JSONObject;
 
 /**
- * Native providers and SettingView only. No module Activity or dialog.
+ * Native settings rows built through the host's own {@code Setting.Builder}.
  *
- * <p>The host renames obfuscated classes every release, so nothing here depends on a
- * short class name. Only the settings base contract and the two semantic fragment
- * classes are named; the concrete drawer and settings-page packages are discovered by
- * scanning those fragments for a field whose type extends {@code BaseSettingPackage}.
- * Rows are appended to the package's own {@code settings} list right after the host
- * finishes building it, which needs no provider carrier at all.
+ * <p>Injection hangs on {@code BaseSettingPackage} itself: its constructor and
+ * {@code rebuildSetting()} are the only two places where the host fills the row list, and
+ * both are declared on the stable base class. Hooking them covers every subclass without
+ * naming one, so no obfuscated provider carrier or package class has to be discovered.
+ * The drawer is recognised by its own "设置" row, and the module page by the marker bundle
+ * it was opened with; every other host page is left untouched.
  */
 final class HostSettings {
     private static final String BASE="com.tencent.qqmusic.fragment.morefeatures.settings.base.";
     private static final String ROOT="com.tencent.qqmusic.fragment.morefeatures.";
-    private static final String PROVIDER_PACKAGE=ROOT+"settings.providers.";
     private static final String TAG="umusic-settings";
     private static final String ENTRY_TITLE="U音助手设置";
     /** The host row our entry follows; a product string, not an obfuscated name. */
@@ -39,6 +37,8 @@ final class HostSettings {
     /** Integer tags keep our rows distinguishable from host rows without string compares. */
     private static final int MARKER=0x55_4D_01;
     private static final int MARKER_BASE=0x55_4D_10;
+    private static final int TYPE_CLICKABLE=2;   // TYPE_BUTTON_WITH_ARROW
+    private static final int TYPE_SECTION=3;
     private record Row(String key,String title) {}
     private record Group(String title,Row... rows) {}
     private static final Group[] GROUPS={
@@ -65,20 +65,16 @@ final class HostSettings {
     private Method setSubtitle;
     private int groupHeaderType=-1,groupFooterType=-1,groupSpacerType=-1;
     private final Entry module;
-    private HostDb.Record record;
-    private HostValidator validator;
-    private Class<?> baseClass,settingClass,builderClass,providerClass,eventClass,pageFragmentClass,drawerFragmentClass,drawerPackageClass,pagePackageClass,switcherClass,entryProviderClass,carrierClass,minibarClass;
+    private Class<?> baseClass,settingClass,builderClass,switcherClass,pageFragmentClass,minibarClass,eventClass,drawerPackageClass;
     private Field bundleField,contextField,settingsField,providersField;
-    private Method newBuilder,build,getTag,getTitle,setSwitchOn,builderTitle,builderType,builderTag,builderClick,builderSwitcher,addSecondFragment,settingGetType,providerGetSetting,settingSetType,providerShouldShown,settingSetTag,settingSetClick,settingSetSwitch,settingSetSwitchOn;
+    private Method newBuilder,build,getTag,getTitle,getType,builderTitle,builderType,builderTag,builderClick,builderSwitcher,setSwitchOn,addSecondFragment;
     private final List<XposedInterface.HookHandle> handles=new ArrayList<>();
     private final List<String> notes=new ArrayList<>();
 
     private HostSettings(Entry module){this.module=module;}
 
-    static void install(Entry module,ClassLoader cl,HostDb.Record record,HostValidator validator){
+    static void install(Entry module,ClassLoader cl){
         HostSettings integration=new HostSettings(module);
-        integration.record=record;
-        integration.validator=validator;
         try{integration.setup(cl);Log.i("UMusic","native settings integration installed: "+integration.notes);module.note("settings",integration.notes.toString());}
         catch(Throwable t){module.warning("settings","setup",t);module.note("settings","notes="+integration.notes);integration.rollback();Log.e("UMusic","native settings integration unavailable",t);}
     }
@@ -88,28 +84,21 @@ final class HostSettings {
         baseClass=Class.forName(BASE+"BaseSettingPackage",false,cl);
         settingClass=Class.forName(BASE+"Setting",false,cl);
         builderClass=Class.forName(BASE+"Setting$Builder",false,cl);
-        providerClass=Class.forName(BASE+"SettingProvider",false,cl);
-        eventClass=Class.forName(BASE+"SettingEvent",false,cl);
+        Class<?> eventClass=Class.forName(BASE+"SettingEvent",false,cl);
+        this.eventClass=eventClass;
         switcherClass=Class.forName(ROOT+"settings.view.SettingView$d",false,cl);
         pageFragmentClass=Class.forName(ROOT+"SettingFeaturesFragment",false,cl);
         if(!switcherClass.isInterface())throw new IllegalStateException("switcher contract changed");
         bundleField=field(baseClass,"bundle");
         contextField=field(baseClass,"context");
         settingsField=field(baseClass,"settings");
-        // Optional: only used for the entry anchor scan.
+        // Optional: only cleared on the module page so host providers stay inert there.
         try{providersField=field(baseClass,"settingProviders");}catch(Throwable ignored){providersField=null;}
         newBuilder=settingClass.getMethod("builder",Context.class);
         build=builderClass.getMethod("build");
         getTag=settingClass.getMethod("getTag");
         getTitle=settingClass.getMethod("getTitleText");
-        settingGetType=settingClass.getMethod("getType");
-        providerGetSetting=providerClass.getMethod("getSetting");
-        settingSetType=settingClass.getMethod("setType",int.class);
-        providerShouldShown=providerClass.getMethod("shouldShown");
-        settingSetTag=settingClass.getMethod("setTag",int.class);
-        settingSetClick=settingClass.getMethod("setOnClickListener",View.OnClickListener.class);
-        settingSetSwitch=settingClass.getMethod("setOnSwitchListener",switcherClass);
-        settingSetSwitchOn=settingClass.getMethod("setSwitchOn",boolean.class);
+        getType=settingClass.getMethod("getType");
         setSwitchOn=settingClass.getMethod("setSwitchOn",boolean.class);
         try{setSubtitle=settingClass.getMethod("setSubTitleBelowText",String.class);}
         catch(NoSuchMethodException ignored){}
@@ -131,34 +120,14 @@ final class HostSettings {
         // Absent on some builds; treat it as optional and fall back to the activity type.
         try{minibarClass=Class.forName("com.tencent.qqmusic.activity.base.BaseFragmentActivityWithMinibar",false,cl);}
         catch(Throwable ignored){minibarClass=null;}
-        // Semantic fragments are stable; the package classes behind them are not.
-        pagePackageClass=packageClassOf("settings.page",pageFragmentClass,cl);
-        drawerFragmentClass=Class.forName(ROOT+"MoreFeaturesFragment",false,cl);
-        drawerPackageClass=packageClassOf("settings.drawer",drawerFragmentClass,cl);
-        carrierClass=carrierOf(cl);
-        notes.add("carrier="+(carrierClass==null?"none":carrierClass.getName()));
-        notes.add("drawer="+(drawerPackageClass==null?"none":drawerPackageClass.getName()));
-        notes.add("page="+(pagePackageClass==null?"none":pagePackageClass.getName()));
-        notes.add("db="+(record==null?"none":String.valueOf(record.versionCode)));
-        // Providers are the only injection that survives rebuildSetting(): the host clears
-        // settings and re-collects them from createSettingProvider() every refresh.
-        for(Class<?> pkg:new Class<?>[]{drawerPackageClass,pagePackageClass}){
-            if(pkg==null)continue;
-            try{
-                Method create=pkg.getDeclaredMethod("createSettingProvider");
-                if(!CopyOnWriteArrayList.class.equals(create.getReturnType()))
-                    throw new NoSuchMethodException("provider list type changed");
-                final boolean drawer=pkg==drawerPackageClass;
-                handles.add(module.hook(create).setId("umusic-settings-providers-"+(drawer?"drawer":"page"))
-                        .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(c->{
-                            Object result=c.proceed();
-                            return injectProviders(c.getThisObject(),(CopyOnWriteArrayList<?>)result,drawer);
-                        }));
-            }catch(Throwable t){
-                notes.add("providers-"+(pkg==drawerPackageClass?"drawer":"page")+":"+t.getClass().getSimpleName());
-                module.warning("settings","providers-hook",t);
-            }
-        }
+        // The constructor fills settings from the providers; rebuildSetting() refills them on
+        // every refresh. Decorating after both keeps the entry alive across rebuilds without
+        // ever touching a provider list.
+        drawerPackageClass=scanDrawerPackage(cl);
+        notes.add("drawer="+(drawerPackageClass==null?"content-only":drawerPackageClass.getSimpleName()));
+        Constructor<?> ctor=baseClass.getDeclaredConstructor(Context.class,eventClass,Bundle.class);
+        hookRowList(ctor,"umusic-settings-package");
+        hookRowList(baseClass.getDeclaredMethod("rebuildSetting"),"umusic-settings-rebuild");
         try{
             Method title=pageFragmentClass.getDeclaredMethod("initTitleBar",View.class);
             handles.add(module.hook(title).setId("umusic-settings-title")
@@ -179,89 +148,34 @@ final class HostSettings {
     }
 
     /**
-     * Finds the host's reusable provider carrier: a concrete {@code SettingProvider}
-     * subclass with a {@code (Context, SettingEvent, String)} constructor. Its obfuscated
-     * name changes per release, so it is discovered structurally and cached by role.
-     */
-    private Class<?> carrierOf(ClassLoader cl)throws Exception{
-        if(record!=null&&validator!=null){
-            Class<?> stored=validator.resolve("settings.carrier",record.owner("settings.carrier"));
-            if(stored!=null)return stored;
-        }
-        return scanCarrier(cl);
-    }
-
-    private boolean hasCarrierConstructor(Class<?> type){
-        try{type.getConstructor(Context.class,eventClass,String.class);return true;}
-        catch(Throwable t){return false;}
-    }
-
-    /**
-     * The host's reusable provider carrier inside {@code settings.providers}.
+     * The drawer's package class, discovered from the semantic fragment that owns it.
      *
-     * <p>Obfuscated names change every release, so the package is enumerated instead. The
-     * answer is accepted only when exactly one class qualifies as a concrete
-     * {@code SettingProvider} with a {@code (Context, SettingEvent, String)} constructor;
-     * more than one means the shape is not distinctive enough and the role stays unresolved.
+     * <p>Purely a second signal next to the 设置 row: when the row title cannot be read, a
+     * package known to be the drawer still gets the entry at the top instead of losing it.
      */
-    private Class<?> scanCarrier(ClassLoader cl){
-        // The provider package must be enumerated because every name in it is obfuscated.
-        // Stop at the first class whose shape is unambiguous: a concrete SettingProvider
-        // with the three-argument constructor. Scanning past the first hit would only add
-        // startup cost without changing the answer.
-        for(int i=0;i<0x1000;i++){
-            try{
-                Class<?> type=Class.forName(PROVIDER_PACKAGE+Integer.toString(i,36),false,cl);
-                if(providerClass.isAssignableFrom(type)&&concrete(type)
-                        &&hasCarrierConstructor(type))return type;
-            }catch(Throwable ignored){}
-        }
-        return null;
-    }
-
-    /** The concrete {@code BaseSettingPackage} a fragment owns, found by field type. */
-    /**
-     * The package class for a role: stored answer first, discovery only as a last resort.
-     *
-     * <p>{@code resolver} owns the decision of where an answer comes from, so this method just
-     * asks it. When nothing is known yet the record may be incomplete, and discovery runs
-     * inline for this role rather than leaving the settings integration half-built.
-     */
-    private Class<?> packageClassOf(String role,Class<?> fragment,ClassLoader cl)throws Exception{
-        if(record!=null&&validator!=null){
-            Class<?> stored=validator.resolve(role,record.owner(role));
-            if(stored!=null)return stored;
-        }
-        return scanPackageClass(fragment);
-    }
-
-    /**
-     * The single {@code BaseSettingPackage} type a fragment owns.
-     *
-     * <p>Fails closed: if the fragment (or its superclasses) declares more than one concrete
-     * package type, the role stays unresolved instead of picking one. Guessing here used to
-     * be how a renamed host class silently produced a wrong hook target.
-     */
-    private Class<?> scanPackageClass(Class<?> fragment){
-        // First strict match wins: the predicate already requires a concrete subclass with a
-        // (Context, SettingEvent, Bundle) constructor, so a hit is unambiguous in practice
-        // and the scan stops early instead of walking the whole hierarchy.
-        for(Class<?> c=fragment;c!=null&&c!=Object.class;c=c.getSuperclass()){
-            for(Field f:c.getDeclaredFields()){
-                Class<?> t=f.getType();
-                if(baseClass.isAssignableFrom(t)&&concrete(t)&&hasPackageConstructor(t))return t;
+    private Class<?> scanDrawerPackage(ClassLoader cl){
+        try{
+            Class<?> fragment=Class.forName(ROOT+"MoreFeaturesFragment",false,cl);
+            for(Class<?> c=fragment;c!=null&&c!=Object.class;c=c.getSuperclass()){
+                for(Field f:c.getDeclaredFields()){
+                    Class<?> t=f.getType();
+                    if(!baseClass.isAssignableFrom(t)||t.isInterface()
+                            ||java.lang.reflect.Modifier.isAbstract(t.getModifiers()))continue;
+                    t.getDeclaredConstructor(Context.class,eventClass,Bundle.class);
+                    return t;
+                }
             }
-        }
+        }catch(Throwable t){notes.add("drawer-scan:"+t.getClass().getSimpleName());}
         return null;
     }
 
-    private static boolean concrete(Class<?> type){
-        return !type.isInterface()&&!java.lang.reflect.Modifier.isAbstract(type.getModifiers());
-    }
-
-    private boolean hasPackageConstructor(Class<?> type){
-        try{type.getDeclaredConstructor(Context.class,eventClass,Bundle.class);return true;}
-        catch(Throwable t){return false;}
+    private void hookRowList(java.lang.reflect.Executable target,String id){
+        handles.add(module.hook(target).setId(id)
+                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(c->{
+                    Object result=c.proceed();
+                    decorate(c.getThisObject());
+                    return result;
+                }));
     }
 
     private static Field field(Class<?> type,String name)throws Exception{Field f=type.getDeclaredField(name);f.setAccessible(true);return f;}
@@ -274,50 +188,6 @@ final class HostSettings {
         }catch(Throwable t){return false;}
     }
 
-    /**
-     * Inserts the module providers into a freshly built host list.
-     *
-     * <p>{@code rebuildSetting()} clears {@code settings} and re-collects from these
-     * providers, so this is the only injection point that survives a refresh. Both the
-     * drawer and the settings page are handled here; they differ only in which providers
-     * they carry and whether the entry row is wanted.
-     */
-    private Object injectProviders(Object pkg,CopyOnWriteArrayList<?> original,boolean drawer){
-        try{
-            if(original==null)return null;
-            List<Object> list=new ArrayList<>(original);
-            if(containsMarker(list))return new CopyOnWriteArrayList<>(list);   // already injected
-            Context ctx=(Context)contextField.get(pkg);
-            if(drawer){
-                int at=entryPosition(list);
-                if(at<0){
-                    module.note("settings","drawer-anchor-missing of="+list.size());
-                }else{
-                    Object entry=entryProvider(ctx,pkg);
-                    if(entry!=null){
-                        list.add(at,entry);
-                        module.note("settings","drawer entry at="+at+" of="+list.size());
-                        module.hit("settings");
-                    }
-                }
-            }else{
-                // Reuse the host's settings fragment as a shell, like the previous release:
-                // only a package constructed with our marker bundle shows module rows, so the
-                // host's own 40+ providers never mix with ours and the page stays ours alone.
-                if(!marked(pkg)){
-                    module.note("settings","page unmarked, left untouched");
-                    return original;
-                }
-                List<Object> rows=moduleProviders(ctx,pkg);
-                list.clear();
-                list.addAll(rows);
-                module.note("settings","page rows="+rows.size());
-                module.hit("settings");
-            }
-            return new CopyOnWriteArrayList<>(list);
-        }catch(Throwable t){module.warning("settings","injectProviders",t);return original;}
-    }
-
     /** True when this package was built with the module's marker bundle. */
     private boolean marked(Object pkg){
         try{Object b=bundleField.get(pkg);return b instanceof Bundle&&((Bundle)b).getBoolean(TAG,false);}
@@ -327,77 +197,98 @@ final class HostSettings {
     @SuppressWarnings("unchecked")
     private List<Object> settingsOf(Object pkg)throws Exception{return (List<Object>)settingsField.get(pkg);}
 
-    /** True when one of our providers is already in the list (rebuild-safe). */
-    private boolean containsMarker(List<Object> providers)throws Exception{
-        for(Object provider:providers){
-            if(provider==null)continue;
-            Object setting=providerGetSetting.invoke(provider);
+    /**
+     * Adds the module's rows to a freshly built host list.
+     *
+     * <p>The module page replaces the rows outright; the drawer gains exactly one entry after
+     * its own 设置 row. Anything else — the host's own settings page included — has no anchor
+     * and is deliberately left alone.
+     */
+    private void decorate(Object pkg){
+        try{
+            List<Object> settings=settingsOf(pkg);
+            if(settings==null)return;
+            if(marked(pkg)){renderModulePage(pkg,settings);return;}
+            if(containsMarker(settings))return;
+            int at=entryPosition(settings);
+            if(at<0){
+                // No readable 设置 row: only a package known to be the drawer still gets the
+                // entry, at the top, so a renamed or resource-bound label cannot hide it.
+                if(drawerPackageClass==null||pkg.getClass()!=drawerPackageClass)return;
+                at=0;
+            }
+            Object entry=entrySetting((Context)contextField.get(pkg));
+            if(entry==null)return;
+            settings.add(at,entry);
+            module.note("settings","drawer entry at="+at+" of="+settings.size());
+            module.hit("settings");
+        }catch(Throwable t){module.warning("settings","decorate",t);}
+    }
+
+    /** True when one of our rows is already in the list (rebuild-safe). */
+    private boolean containsMarker(List<Object> settings)throws Exception{
+        for(Object setting:settings){
             if(setting==null)continue;
             Object tag=getTag.invoke(setting);
-            if(tag instanceof Integer&&((Integer)tag)==MARKER)return true;
+            if(!(tag instanceof Integer))continue;
+            int value=(Integer)tag;
+            if(value==MARKER||(value>=MARKER_BASE&&value<MARKER_BASE+0x100))return true;
         }
         return false;
     }
 
-    /** Insert right after the host's own "设置" provider. */
-    /**
-     * Index right after the host's own settings entry.
-     *
-     * <p>The anchor is the visible label "设置" combined with a clickable-row type. The label
-     * is a product string, which outlives obfuscation, and the type check keeps a renamed or
-     * unrelated row from matching. When no row matches, the entry is placed first rather
-     * than dropped, so the module stays reachable.
-     */
-    private int entryPosition(List<Object> providers)throws Exception{
-        for(int i=0;i<providers.size();i++){
-            Object provider=providers.get(i);
-            if(provider==null)continue;
-            Object setting=providerGetSetting.invoke(provider);
+    /** Index right after the host's own settings entry, or -1 when this is not the drawer. */
+    private int entryPosition(List<Object> settings)throws Exception{
+        for(int i=0;i<settings.size();i++){
+            Object setting=settings.get(i);
             if(setting==null)continue;
             Object title=getTitle.invoke(setting);
-            Object type=settingGetType.invoke(setting);
-            if(type instanceof Integer&&(Integer)type==2
+            Object type=getType.invoke(setting);
+            if(type instanceof Integer&&(Integer)type==TYPE_CLICKABLE
                     &&title instanceof String&&SETTINGS_LABEL.equals(title))return i+1;
         }
-        return 0;
+        return -1;
     }
 
-    /** The entry provider: a host carrier whose Setting we reshape into a clickable row. */
-    private Object entryProvider(Context ctx,Object host)throws Exception{
-        Object provider=carrierClass==null?null
-                :carrierClass.getConstructor(Context.class,eventClass,String.class)
-                        .newInstance(ctx,host,ENTRY_TITLE);
-        if(provider==null)return null;
-        Object setting=providerGetSetting.invoke(provider);
-        if(setting==null)return null;
-        // The carrier is the provider whose create() yields a section row. If discovery
-        // picked a sibling by mistake, bail out instead of reshaping the wrong class.
-        Object carrierType=settingGetType.invoke(setting);
-        if(!(carrierType instanceof Integer)||(Integer)carrierType!=3){
-            notes.add("carrier-shape:"+carrierType);
-            return null;
+    /** The entry row: a clickable host Setting carrying our marker tag. */
+    private Object entrySetting(Context ctx)throws Exception{
+        return buildRow(ctx,ENTRY_TITLE,TYPE_CLICKABLE,MARKER,(View.OnClickListener)v->navigate(v.getContext()),null);
+    }
+
+    /** Replaces the marked page's rows with the module's own groups and switches. */
+    private void renderModulePage(Object pkg,List<Object> settings)throws Exception{
+        if(containsMarker(settings))return;
+        Context ctx=(Context)contextField.get(pkg);
+        List<Object> rows=moduleSettings(ctx);
+        settings.clear();
+        settings.addAll(rows);
+        // Host providers belong to the host's own page; leaving them would let onCreate() run
+        // their side effects against a page that now shows only module rows.
+        if(providersField!=null){
+            Object providers=providersField.get(pkg);
+            if(providers instanceof List)((List<?>)providers).clear();
         }
-        settingSetType.invoke(setting,2);                       // TYPE_BUTTON_WITH_ARROW
-        settingSetTag.invoke(setting,MARKER);
-        settingSetClick.invoke(setting,(View.OnClickListener)v->navigate(v.getContext()));
-        return provider;
+        module.note("settings","page rows="+rows.size());
+        module.hit("settings");
     }
 
     /** Builds the same title, header, rows and footer sequence as the host settings page. */
-    private List<Object> moduleProviders(Context ctx,Object host)throws Exception{
-        List<Object> providers=new ArrayList<>();
+    private List<Object> moduleSettings(Context ctx)throws Exception{
+        List<Object> rows=new ArrayList<>();
         SharedPreferences prefs=module.preferences(ctx);
         JSONObject report=new JSONObject(module.diagnostics());
-        Constructor<?> carrier=carrierClass.getConstructor(Context.class,eventClass,String.class);
         for(Group group:GROUPS){
-            appendRow(providers,carrier,ctx,host,group.title(),3);
-            appendRow(providers,carrier,ctx,host,"",groupHeaderType);
+            addRow(rows,buildRow(ctx,group.title(),TYPE_SECTION,nextTag(rows),null,null));
+            addRow(rows,buildRow(ctx,"",groupHeaderType,nextTag(rows),null,null));
             for(Row row:group.rows()){
                 String status=status(row.key(),prefs,report);
-                Object setting=appendRow(providers,carrier,ctx,host,row.title(),0);
+                Object setting=buildRow(ctx,row.title(),0,nextTag(rows),null,switchProxy(row.key(),prefs));
+                if(setting==null)continue;
                 if(setSubtitle!=null&&status!=null)setSubtitle.invoke(setting,status);
-                attachSwitch(setting,row.key(),prefs);
-                if(setSubtitle==null&&status!=null)appendRow(providers,carrier,ctx,host,status,3);
+                setSwitchOn.invoke(setting,isOn(prefs,row.key()));
+                rows.add(setting);
+                if(setSubtitle==null&&status!=null)
+                    addRow(rows,buildRow(ctx,status,TYPE_SECTION,nextTag(rows),null,null));
                 if("auto_sign".equals(row.key())){
                     JSONObject tasks=report.optJSONObject("signTasks");
                     if(tasks==null)continue;
@@ -405,25 +296,30 @@ final class HostSettings {
                     for(java.util.Iterator<String> it=tasks.keys();it.hasNext();){
                         String name=it.next();
                         String value=enabled?tasks.optString(name,"未执行"):"未启用";
-                        appendRow(providers,carrier,ctx,host,name+" · "+value,3);
+                        addRow(rows,buildRow(ctx,name+" · "+value,TYPE_SECTION,nextTag(rows),null,null));
                     }
                 }
             }
-            appendRow(providers,carrier,ctx,host,"",groupFooterType);
-            appendRow(providers,carrier,ctx,host,"",groupSpacerType);
+            addRow(rows,buildRow(ctx,"",groupFooterType,nextTag(rows),null,null));
+            addRow(rows,buildRow(ctx,"",groupSpacerType,nextTag(rows),null,null));
         }
-        return providers;
+        return rows;
     }
 
-    private Object appendRow(List<Object> providers,Constructor<?> carrier,Context ctx,Object host,
-                             String title,int type)throws Exception{
+    private static int nextTag(List<Object> rows){return MARKER_BASE+rows.size();}
+
+    private static void addRow(List<Object> rows,Object row){if(row!=null)rows.add(row);}
+
+    /** One host row, assembled through the host Builder so its own assertions hold. */
+    private Object buildRow(Context ctx,String title,int type,Object tag,View.OnClickListener click,Object switcher)throws Exception{
         if(type<0)return null;
-        Object provider=carrier.newInstance(ctx,host,title);
-        Object setting=providerGetSetting.invoke(provider);
-        settingSetType.invoke(setting,type);
-        settingSetTag.invoke(setting,MARKER_BASE+providers.size());
-        providers.add(provider);
-        return setting;
+        Object b=newBuilder.invoke(null,ctx);
+        builderTitle.invoke(b,title);
+        builderType.invoke(b,type);
+        builderTag.invoke(b,tag);
+        if(click!=null)builderClick.invoke(b,click);
+        if(switcher!=null)builderSwitcher.invoke(b,switcher);
+        return build.invoke(b);
     }
 
     private String status(String key,SharedPreferences prefs,JSONObject report){
@@ -445,8 +341,9 @@ final class HostSettings {
         return prefs.getBoolean(key,defaultOn(key));
     }
 
-    private void attachSwitch(Object setting,String key,SharedPreferences prefs)throws Exception{
-        Object listener=Proxy.newProxyInstance(switcherClass.getClassLoader(),new Class<?>[]{switcherClass},
+    /** The switch listener must be on the Builder before build(), as the host asserts it. */
+    private Object switchProxy(String key,SharedPreferences prefs){
+        return Proxy.newProxyInstance(switcherClass.getClassLoader(),new Class<?>[]{switcherClass},
                 (proxy,m,args)->{
                     switch(m.getName()){
                         case "isSwitchOn":return isOn(prefs,key);
@@ -460,17 +357,6 @@ final class HostSettings {
                         default:throw new UnsupportedOperationException(m.toString());
                     }
                 });
-        settingSetSwitch.invoke(setting,listener);
-        settingSetSwitchOn.invoke(setting,isOn(prefs,key));
-    }
-
-    private Object builder(Context ctx,String title,int type,Object tag,View.OnClickListener click)throws Exception{
-        Object b=newBuilder.invoke(null,ctx);
-        builderTitle.invoke(b,title);
-        builderType.invoke(b,type);
-        builderTag.invoke(b,tag);
-        if(click!=null)builderClick.invoke(b,click);
-        return build.invoke(b);
     }
 
     private void navigate(Context ctx){
@@ -481,7 +367,7 @@ final class HostSettings {
                 ctx=next;
             }
             if(!(ctx instanceof android.app.Activity)){
-                module.note("settings","nav:no-activity "+ctx.getClass().getName());
+                module.note("settings","nav:no-activity "+(ctx==null?"null":ctx.getClass().getName()));
                 return;
             }
             // The host only navigates from a minibar-capable activity (see p1$a.onClick);

@@ -4,8 +4,8 @@
 Fixtures mirror the 21.0.5.5 shape that broke the previous release: the drawer package
 and the settings-page package are *different* obfuscated classes, the drawer no longer
 lives in ``settings.packages.b`` (that name now holds an unrelated lambda class), and no
-entry provider exists in the drawer list. HostSettings must therefore discover both
-package classes from the semantic fragments and append rows itself.
+entry provider exists in the drawer list. HostSettings appends the entry itself, hanging
+on the base package constructor and rebuildSetting() rather than on obfuscated providers.
 
 This is not an Android/Vector integration test and never touches the phone.
 """
@@ -104,20 +104,25 @@ public class f extends BaseSettingPackage {{public static int originals=0;
 # The 21.0.5.5 regression itself: this name used to be the drawer package.
 source(MORE+'.settings.packages.b',f'''package {MORE}.settings.packages;import {MORE}.settings.view.SettingView;
 public final class b implements SettingView.d {{public boolean isSwitchOn(){{return true;}}public void onSwitchStatusChange(boolean v){{}}}}''')
+# The discovered drawer: its 设置 row title is resource-bound, so no literal anchor exists.
+source(MORE+'.settings.packages.h',f'''package {MORE}.settings.packages;import {BASE}.*;import java.util.concurrent.CopyOnWriteArrayList;
+public class h extends BaseSettingPackage {{public h(android.content.Context c,SettingEvent h,android.os.Bundle b){{super(c,h,b);}}
+ public CopyOnWriteArrayList<SettingProvider> createSettingProvider(){{CopyOnWriteArrayList<SettingProvider> l=new CopyOnWriteArrayList<>();l.add(new {PROV}.z(context,this,"定时关闭"));return l;}}
+}}''')
 source('com.tencent.qqmusic.activity.base.BaseFragmentActivity',f'''package com.tencent.qqmusic.activity.base;public class BaseFragmentActivity extends android.app.Activity{{public void addSecondFragment(Class<?> c,android.os.Bundle b){{}}}}''')
 # Semantic fragments are the dynamic anchors: each owns a BaseSettingPackage field.
-source(MORE+'.MoreFeaturesFragment',f'''package {MORE};public class MoreFeaturesFragment {{private Object adapter;private {MORE}.settings.packages.d l;public android.os.Bundle getArguments(){{return new android.os.Bundle();}}}}''')
+source(MORE+'.MoreFeaturesFragment',f'''package {MORE};public class MoreFeaturesFragment {{private Object adapter;private {MORE}.settings.packages.h l;public android.os.Bundle getArguments(){{return new android.os.Bundle();}}}}''')
 source(MORE+'.SettingFeaturesFragment',f'''package {MORE}; public class SettingFeaturesFragment {{private {MORE}.settings.packages.f settingFeaturesPackage;public android.os.Bundle getArguments(){{return new android.os.Bundle();}}private void initTitleBar(android.view.View v){{}}private void initSuperVipBtnConfig(){{}}private void showSimpleModeTip(){{}}}}''')
 source('io.github.daqinshihuang.umusic.NativeSettingsContractTest',f'''package io.github.daqinshihuang.umusic;
 import {BASE}.*;import {MORE}.settings.packages.*;import java.util.*;
 public class NativeSettingsContractTest {{
  static void check(boolean ok,String m){{if(!ok)throw new AssertionError(m);}}
  public static void main(String[] args)throws Exception {{
-  Entry module=new Entry();HostSettings.install(module,NativeSettingsContractTest.class.getClassLoader(),null,null);
+  Entry module=new Entry();HostSettings.install(module,NativeSettingsContractTest.class.getClassLoader());
   if(!module.installed.contains("settings"))throw new AssertionError("install failed: hooks="+Entry.hooks.size()+" notes="+module.notes+" warnings="+module.warnings);
   check(module.warnings.isEmpty(),"no warnings during install: "+module.warnings);
   android.content.Context ctx=new android.content.Context();SettingEvent event=n->{{}};
-  // --- drawer: our provider is injected through createSettingProvider, not by editing settings
+  // --- drawer: the entry is inserted into the row list built by the base package
   d drawer=new d(ctx,event,new android.os.Bundle());List<Setting> rows=drawer.getSettings();
   check(rows.size()==3,"drawer rows = host anchor + entry + host tail: "+rows.size());
   check("设置".equals(rows.get(0).title),"host 设置 row first");
@@ -125,7 +130,7 @@ public class NativeSettingsContractTest {{
   check(rows.get(1).type==2,"entry is a clickable button row");
   check(rows.get(1).click!=null,"entry satisfies the Builder click contract");
   check("定时关闭".equals(rows.get(2).title),"following host row preserved");
-  // The whole point of provider injection: a refresh must not drop the entry.
+  // The whole point of hooking rebuildSetting(): a refresh must not drop the entry.
   for(int i=0;i<4;i++){{
     drawer.rebuildSetting();
     List<Setting> after=drawer.getSettings();
@@ -133,7 +138,11 @@ public class NativeSettingsContractTest {{
     check("U音助手设置".equals(after.get(1).title),"entry survives rebuild #"+i);
   }}
   rows.get(1).click.onClick(new android.view.View());
-  // --- settings page: switches plus diagnostics, also provider-backed
+  // Regression: the discovered drawer keeps its entry even without a readable anchor.
+  h discovered=new h(ctx,event,new android.os.Bundle());
+  check(discovered.getSettings().size()==2,"entry placed by package discovery: "+discovered.getSettings().size());
+  check("U音助手设置".equals(discovered.getSettings().get(0).title),"anchor-less drawer gets the entry at the top");
+  // --- settings page: switches plus diagnostics, built with the host Builder
   android.os.Bundle mark=new android.os.Bundle();mark.putBoolean("umusic-settings",true);
   f page=new f(ctx,event,mark);List<Setting> pageRows=page.getSettings();
   var headers=pageRows.stream().filter(s->s.type==3&&!s.title.contains(" · ")).map(s->s.title).toList();
@@ -162,10 +171,10 @@ public class NativeSettingsContractTest {{
   // --- per-hook isolation: one failing hook must not discard the integration
   Entry.failId="umusic-settings-title";Entry.hooks.clear();
   module.warnings.clear();module.installed.clear();
-  HostSettings.install(module,NativeSettingsContractTest.class.getClassLoader(),null,null);
+  HostSettings.install(module,NativeSettingsContractTest.class.getClassLoader());
   check(!Entry.hooks.isEmpty(),"a single failing hook keeps the rest");
   check(module.installed.contains("settings"),"integration still installs");
-  System.out.println("PASS: provider injection, entry survives rebuilds, switch persistence, no duplicate rows, per-hook isolation");
+  System.out.println("PASS: base-class row injection, entry survives rebuilds, anchor-less drawer fallback, switch persistence, no duplicate rows, per-hook isolation");
  }}
 }}''')
 source_dir=ROOT/'app/src/main/java/io/github/daqinshihuang/umusic'

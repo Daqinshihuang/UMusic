@@ -106,6 +106,10 @@ public final class Entry extends XposedModule {
             // attach, so the record is prepared again from the retry loop.
             boolean ready=context!=null&&prepareResolver(context);
             installAll(loader);
+            // The settings entry needs no version record: its hooks hang on stable host base
+            // classes. Installing it here keeps the entry reachable even when version
+            // resolution is still retrying or cannot complete on this device.
+            if(settingsInstalled.compareAndSet(false,true))HostSettings.install(this,loader);
             installDiagnostics();
             if(ready)startHostResolution();
             else scheduleResolverInit(context);
@@ -300,10 +304,6 @@ public final class Entry extends XposedModule {
 
     private void startHostResolution() {
         resolver.onResolved = this::installResolvedHooks;
-        HostDb.Record record = resolver.peek();
-        if (settingsInstalled.compareAndSet(false, true)) {
-            HostSettings.install(this, loader, record, validator);
-        }
         installResolvedHooks();
         updateCastPreference();
         resolver.ensure(true,!playerBottomInstalled.get()||!castSupported);
