@@ -179,9 +179,10 @@ public final class Entry extends XposedModule {
     /** Registers every feature, then persists whatever the hooks resolved. */
     private void installAll(ClassLoader cl){
         install(cl);
-        MembershipFeatures.install(this,cl);
+        MembershipFeatures.install(this,cl,soundRole(hostRecord,"sound.rights_async"),soundRole(hostRecord,"sound.rights_sync"));
         UiFeatures.install(this,cl);
         SearchFeatures.install(this,cl);
+        OptionalFeatures.install(this);
         QmHelperFeatures.install(this,cl);
         AdFeatures.install(this,cl);
         DailySign.install(this,cl);
@@ -231,7 +232,7 @@ public final class Entry extends XposedModule {
         Class<?> provider=Class.forName("com.tencent.qqmusic.fragment.morefeatures.settings.base.SettingProvider",false,loader);
         Class<?> event=Class.forName("com.tencent.qqmusic.fragment.morefeatures.settings.base.SettingEvent",false,loader);
         validator=new HostValidator(loader,base,provider,event);
-        resolver=new HostResolver(app,db,code,name,validator,new HostScanner(loader,base,provider,event));
+        resolver=new HostResolver(db,code,name,validator,new HostScanner(loader,base,provider,event));
         resolveFailure="";
         return true;
     }
@@ -322,7 +323,8 @@ public final class Entry extends XposedModule {
         resolver.onResolved = this::installResolvedHooks;
         installResolvedHooks();
         updateCastPreference();
-        resolver.ensure(true,!playerBottomInstalled.get()||!castSupported);
+        resolver.ensure(true,!playerBottomInstalled.get()||!castSupported
+                ||(resolver.peek()!=null&&resolver.peek().extractionRevision<1&&!HostDb.hasFeatureMappings(resolver.peek())));
     }
 
     private final java.util.concurrent.atomic.AtomicBoolean playerBottomInstalled = new java.util.concurrent.atomic.AtomicBoolean();
@@ -331,12 +333,23 @@ public final class Entry extends XposedModule {
     private void installResolvedHooks() {
         HostDb.Record record = resolver.peek();
         if (record == null) return;
+        SearchFeatures.installResolved(this,record,loader);
+        UiFeatures.installPlayerAi(this,record);
+        AdFeatures.installResolvedRotate(this,loader,record,true);
+        MembershipFeatures.installRights(this,loader,soundRole(record,"sound.rights_async"),soundRole(record,"sound.rights_sync"));
+        OptionalFeatures.installResolved(this,record,loader);
         castSupported=CastSync.supports(loader,record);
         if (playerBottomInstalled.compareAndSet(false, true)
                 && !AdFeatures.installPlayerBottomPromotions(this, loader, record)) {
             playerBottomInstalled.set(false);
         }
         installSplash(loader);
+    }
+
+    private static String soundRole(HostDb.Record record,String role){
+        HostDb.Target target=record==null?null:record.target(role);
+        return target!=null && "com.tencent.qqmusic.activity.soundfx.supersound.rights.SoundEffectRightsManager".equals(target.owner)
+                && java.util.Arrays.equals(target.params,new String[]{"int","int"}) ? target.method : null;
     }
 
     private final java.util.concurrent.atomic.AtomicBoolean lifecycleRegistered=new java.util.concurrent.atomic.AtomicBoolean();
@@ -382,7 +395,8 @@ public final class Entry extends XposedModule {
 
     /** Switches fused from QMHelper stay off until the user opts in; the settings page must agree. */
     static boolean defaultOn(String feature){
-        return !("copy_enhance".equals(feature)||"home_auto_refresh".equals(feature));
+        return !("copy_enhance".equals(feature)||"home_auto_refresh".equals(feature)
+                ||"search_blank_hint".equals(feature));
     }
     private synchronized Stat state(String f){Stat s=stats.get(f);if(s==null){s=new Stat();stats.put(f,s);}return s;}
     synchronized void expected(String feature){state(feature).expected++;}

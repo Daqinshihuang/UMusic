@@ -27,41 +27,15 @@ import java.lang.reflect.Modifier;
 final class QmHelperFeatures {
     private static final String COPY = "copy_enhance";
     private static final String REFRESH = "home_auto_refresh";
-    private static final String SEARCH = "search_shortcuts";
     private static final String LOCK = "disable_lock_screen";
     private static final int COPY_TAG = 0x55_4D_02;
 
     private QmHelperFeatures() {}
 
     static void install(Entry module, ClassLoader loader) {
-        installSearchCleanup(module);
         installHomeRefresh(module);
         installCopyEnhance(module);
         installLockScreen(module);
-    }
-
-    /** Hide search shortcuts and drop the recommended input hints handed to the page. */
-    private static void installSearchCleanup(Entry module) {
-        UiFeatures.register(SEARCH,
-                "com.tencent.qqmusic.fragment.search.view.SearchFunctionView", "setData", void.class,
-                c -> {
-                    if (!on(module, SEARCH)) return c.proceed();
-                    module.entered(SEARCH);
-                    module.hit(SEARCH);
-                    return null;
-                }, "java.util.List");
-        UiFeatures.register(SEARCH,
-                "com.tencent.qqmusic.fragment.search.OnlineSearchFragment", "initData", void.class,
-                c -> {
-                    Object result = c.proceed();
-                    if (on(module, SEARCH) && c.getArg(0) instanceof android.os.Bundle bundle) {
-                        bundle.remove("BUNDLE_CURRENT_INPUT_HINTS");
-                        bundle.remove("BUNDLE_AI_AGENT_SEARCH_HINT");
-                        module.entered(SEARCH);
-                        module.hit(SEARCH);
-                    }
-                    return result;
-                }, "android.os.Bundle");
     }
 
     /** Cancel the two refresh triggers that keep re-rendering the home recommendation feed. */
@@ -259,6 +233,6 @@ final class QmHelperFeatures {
     }
 
     private static boolean defaultOn(String key) {
-        return !(COPY.equals(key) || REFRESH.equals(key));
+        return Entry.defaultOn(key);
     }
 }
