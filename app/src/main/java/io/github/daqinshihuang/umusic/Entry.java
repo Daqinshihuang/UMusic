@@ -40,7 +40,7 @@ public final class Entry extends XposedModule {
         return false;
     }
     private static final class Stat {
-        int installed,expected; long entered,hits; String error="";
+        int installed,expected; long entered,hits; String error="",note="";
     }
     private static String currentProcessName(){
         try{return (String)Class.forName("android.app.ActivityThread").getMethod("currentProcessName").invoke(null);}catch(Throwable ignored){}
@@ -109,7 +109,7 @@ public final class Entry extends XposedModule {
             // The settings entry needs no version record: its hooks hang on stable host base
             // classes. Installing it here keeps the entry reachable even when version
             // resolution is still retrying or cannot complete on this device.
-            if(settingsInstalled.compareAndSet(false,true))HostSettings.install(this,loader);
+            ensureSettingsHooks();
             installDiagnostics();
             if(ready)startHostResolution();
             else scheduleResolverInit(context);
@@ -241,6 +241,22 @@ public final class Entry extends XposedModule {
     private volatile String resolveFailure="not-started";
     private volatile String bundleNote="";
     private final java.util.concurrent.atomic.AtomicBoolean settingsInstalled=new java.util.concurrent.atomic.AtomicBoolean();
+    private final java.util.concurrent.atomic.AtomicInteger settingsAttempts=new java.util.concurrent.atomic.AtomicInteger();
+
+    /**
+     * Installs the native settings entry, retrying on later lifecycles when setup fails.
+     *
+     * <p>The entry used to be a one-shot: a single missing host symbol aborted the whole
+     * installation and the process never tried again, which is exactly how an entry turns
+     * invisible on a new host build. A failed setup now only rolls back its own hooks and is
+     * retried on the next activity resume; five attempts bound the cost.
+     */
+    private synchronized void ensureSettingsHooks(){
+        if(settingsInstalled.get())return;
+        if(settingsAttempts.get()>=5)return;
+        settingsAttempts.incrementAndGet();
+        if(HostSettings.install(this,loader))settingsInstalled.set(true);
+    }
 
     /**
      * Retries {@link #ensureResolver} on the main thread until it sticks.
@@ -328,6 +344,7 @@ public final class Entry extends XposedModule {
         if(!lifecycleRegistered.compareAndSet(false,true))return;
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks(){
             public void onActivityResumed(android.app.Activity a){
+                ensureSettingsHooks();
                 ensureResolver(a.getApplicationContext());
                 showToast(a);
             }
@@ -359,18 +376,31 @@ public final class Entry extends XposedModule {
     boolean enabled(String feature){
         try {SharedPreferences p=prefs;if(p==null)return true;
             if(!p.getBoolean("enabled",true))return false;
-            // Fused QMHelper switches stay off until the user opts in.
-            boolean fallback=!("copy_enhance".equals(feature)||"home_auto_refresh".equals(feature));
-            return p.getBoolean(feature,fallback);}
+            return p.getBoolean(feature,defaultOn(feature));}
         catch(Throwable t){return false;}
+    }
+
+    /** Switches fused from QMHelper stay off until the user opts in; the settings page must agree. */
+    static boolean defaultOn(String feature){
+        return !("copy_enhance".equals(feature)||"home_auto_refresh".equals(feature));
     }
     private synchronized Stat state(String f){Stat s=stats.get(f);if(s==null){s=new Stat();stats.put(f,s);}return s;}
     synchronized void expected(String feature){state(feature).expected++;}
     synchronized void installed(String feature){state(feature).installed++;}
     synchronized void entered(String feature){state(feature).entered++;flush(false);}
     synchronized void hit(String feature){state(feature).hits++;flush(false);}
-    synchronized void warning(String feature,String target,Throwable error){state(feature).error+=target+": "+error.getClass().getSimpleName()+"; ";Log.w(TAG,target,error);ModuleLog.error(feature+" "+target,error);}
-    synchronized void note(String feature,String detail){state(feature).error+=detail+"; ";ModuleLog.run(feature+": "+detail);}
+    synchronized void warning(String feature,String target,Throwable error){
+        Stat s=state(feature);
+        if(s.error.length()<400)s.error+=target+": "+error.getClass().getSimpleName()+"; ";
+        Log.w(TAG,target,error);ModuleLog.error(feature+" "+target,error);
+    }
+    /** A runtime remark. Kept apart from {@link Stat#error} so notes are not shown as failures. */
+    synchronized void note(String feature,String detail){
+        String text=detail==null?"":detail;
+        if(text.length()>160)text=text.substring(0,160);
+        state(feature).note=text;
+        ModuleLog.run(feature+": "+detail);
+    }
     /**
      * The method hostdb recorded for one role, or null when nothing is known.
      *
@@ -620,7 +650,7 @@ public final class Entry extends XposedModule {
             cast.put("enabled",enabled(CastSync.KEY));
             root.put(CastSync.KEY,cast);
             for(Map.Entry<String,Stat> e:stats.entrySet()){
-                Stat s=e.getValue();JSONObject j=new JSONObject();j.put("expected",s.expected);j.put("installed",s.installed);j.put("status",s.installed==0?"unavailable":s.installed==s.expected?"installed":"partial");j.put("entered",s.entered);j.put("hits",s.hits);j.put("enabled",enabled(e.getKey()));j.put("error",s.error);root.put(e.getKey(),j);
+                Stat s=e.getValue();JSONObject j=new JSONObject();j.put("expected",s.expected);j.put("installed",s.installed);j.put("status",s.installed==0?"unavailable":s.installed==s.expected?"installed":"partial");j.put("entered",s.entered);j.put("hits",s.hits);j.put("enabled",enabled(e.getKey()));j.put("error",s.error);j.put("note",s.note);root.put(e.getKey(),j);
             }
         }catch(Throwable ignored){}return root.toString();
     }

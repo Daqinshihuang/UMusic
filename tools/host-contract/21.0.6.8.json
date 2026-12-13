@@ -1,0 +1,1687 @@
+{
+ "classes": {
+  "com/tencent/qqmusic/activity/base/BaseFragmentActivity": {
+   "access": 1025,
+   "ctors": [
+    "()V"
+   ],
+   "fields": {
+    "TAG": "Ljava/lang/String;",
+    "hasWindowInsets": "Z",
+    "mArgs": "Landroid/os/Bundle;",
+    "mContainerId": "I",
+    "mContentFragmentStackManager": "Lcom/tencent/qqmusic/activity/base/d;",
+    "mContentTag": "Ljava/lang/String;",
+    "mFragmentCls": "Ljava/lang/Class;",
+    "mMainFragmentContainer": "Lcom/tencent/qqmusic/activity/base/StackLayout;",
+    "mMainHandler": "Lcom/tencent/qqmusic/activity/base/BaseFragmentActivity$c;",
+    "mManager": "Landroidx/fragment/app/FragmentManager;",
+    "mSelectedIndex": "I",
+    "windowImeBottom": "I",
+    "windowInsetBottom": "I",
+    "windowInsetLeft": "I",
+    "windowInsetRight": "I",
+    "windowInsetTop": "I"
+   },
+   "methods": [
+    [
+     "setContainerId",
+     "(I)V"
+    ],
+    [
+     "setContentTag",
+     "(Ljava/lang/String;)V"
+    ],
+    [
+     "setStackLayout",
+     "(Lcom/tencent/qqmusic/activity/base/StackLayout;)V"
+    ],
+    [
+     "addFirstFragment",
+     "(Lcom/tencent/qqmusic/fragment/a;)V"
+    ],
+    [
+     "addSecondFragment",
+     "(Ljava/lang/Class;Landroid/os/Bundle;)V"
+    ],
+    [
+     "addSecondFragment",
+     "(Ljava/lang/Class;Landroid/os/Bundle;Z)V"
+    ],
+    [
+     "doOnCreate",
+     "(Landroid/os/Bundle;)V"
+    ],
+    [
+     "finishActivity",
+     "()V"
+    ],
+    [
+     "getCurrentFragment",
+     "()Lcom/tencent/qqmusic/fragment/a;"
+    ],
+    [
+     "getFirstFragment",
+     "()Lcom/tencent/qqmusic/fragment/a;"
+    ],
+    [
+     "getFragmentStack",
+     "()Ljava/util/List;"
+    ],
+    [
+     "getManagerOfFragment",
+     "()Landroidx/fragment/app/FragmentManager;"
+    ],
+    [
+     "getSecondFragment",
+     "()Lcom/tencent/qqmusic/fragment/a;"
+    ],
+    [
+     "getSharedPreferences",
+     "(Ljava/lang/String;I)Landroid/content/SharedPreferences;"
+    ],
+    [
+     "getTopInAnimation",
+     "()Lcom/tencent/qqmusic/fragment/a;"
+    ],
+    [
+     "gotoFirstFragment",
+     "(Landroid/os/Bundle;)V"
+    ],
+    [
+     "hideKeyboard",
+     "()V"
+    ],
+    [
+     "isFragmentInBackStack",
+     "(Lcom/tencent/qqmusic/fragment/a;)Z"
+    ],
+    [
+     "isFragmentInBackStack",
+     "(Ljava/lang/Class;)Z"
+    ],
+    [
+     "loginOk",
+     "()V"
+    ],
+    [
+     "logoutOk",
+     "()V"
+    ],
+    [
+     "makeNewContentFragmentStackManager",
+     "(ILjava/lang/String;Lcom/tencent/qqmusic/activity/base/StackLayout;)V"
+    ],
+    [
+     "onDestroy",
+     "()V"
+    ],
+    [
+     "onLogin",
+     "(ILcom/tencent/qqmusic/business/user/login/loginreport/a;)V"
+    ],
+    [
+     "onLogout",
+     "()V"
+    ],
+    [
+     "onPause",
+     "()V"
+    ],
+    [
+     "onResume",
+     "()V"
+    ],
+    [
+     "onWindowInsetsChanged",
+     "(IIIII)V"
+    ],
+    [
+     "playerChangedBy",
+     "(ILandroid/os/Bundle;)V"
+    ],
+    [
+     "popBackStack",
+     "()V"
+    ],
+    [
+     "popBackStack",
+     "(Landroidx/fragment/app/Fragment;)V"
+    ],
+    [
+     "popBackStack",
+     "(Landroidx/fragment/app/Fragment;ZZ)V"
+    ],
+    [
+     "popCanFinishItself",
+     "()Z"
+    ],
+    [
+     "popFragmentsTo",
+     "(I)V"
+    ],
+    [
+     "popToLastFragmentIfExisted",
+     "(Ljava/lang/Class;Landroid/os/Bundle;)Z"
+    ],
+    [
+     "popTopFragmentList",
+     "(Ljava/lang/Class;Landroid/os/Bundle;Z)V"
+    ],
+    [
+     "showKeyboard",
+     "(Landroid/widget/EditText;)V"
+    ],
+    [
+     "size",
+     "()I"
+    ],
+    [
+     "top",
+     "()Lcom/tencent/qqmusic/fragment/a;"
+    ]
+   ],
+   "super": "com/tencent/qqmusic/activity/baseactivity/BaseActivity"
+  },
+  "com/tencent/qqmusic/activity/base/BaseFragmentActivityWithMinibar": {
+   "access": 1025,
+   "ctors": [
+    "()V"
+   ],
+   "fields": {
+    "JUMP_FRAGMENT_ANIM_DURATION": "I",
+    "NEW_FOLDER": "I",
+    "TAG": "Ljava/lang/String;",
+    "b": "Lcom/tencent/qqmusic/ui/minibar/MinibarController;",
+    "d": "Lcom/tencent/qqmusic/ui/minibar/l0;",
+    "e": "Z",
+    "f": "Lrx/Subscription;",
+    "g": "Landroidx/core/util/Consumer;",
+    "h": "I",
+    "i": "I",
+    "j": "I",
+    "l": "I",
+    "m": "Ljava/util/List;",
+    "n": "Lcom/tencent/qqmusic/activity/base/BaseFragmentActivityWithMinibar$b;"
+   },
+   "methods": [
+    [
+     "q",
+     "(Lcom/tencent/qqmusic/activity/base/BaseFragmentActivityWithMinibar;ILandroid/view/KeyEvent;)Z"
+    ],
+    [
+     "r",
+     "(ILandroid/view/KeyEvent;)Z"
+    ],
+    [
+     "applyEdgeToEdgeInsetsToBottomController",
+     "(Lcom/tencent/qqmusic/ui/minibar/l0;)V"
+    ],
+    [
+     "clearMinibarTransitionLayerColor",
+     "()V"
+    ],
+    [
+     "destroyMinibar",
+     "()V"
+    ],
+    [
+     "doOnCreate",
+     "(Landroid/os/Bundle;)V"
+    ],
+    [
+     "exitBottomAreaForActivityHandoff",
+     "(Ljava/lang/Runnable;)V"
+    ],
+    [
+     "exitBottomAreaForTintedPage",
+     "(Ljava/lang/Runnable;)V"
+    ],
+    [
+     "finishWhenJump",
+     "()Z"
+    ],
+    [
+     "getMinibarTipManager",
+     "()Lcom/tencent/qqmusic/minibarviptips/MinibarTipManager;"
+    ],
+    [
+     "getStackLayout",
+     "()Lcom/tencent/qqmusic/activity/base/StackLayout;"
+    ],
+    [
+     "hideMiniBar",
+     "()V"
+    ],
+    [
+     "hideMiniBar",
+     "(Z)V"
+    ],
+    [
+     "hideMiniBarByTranslationY",
+     "()V"
+    ],
+    [
+     "hideNotification",
+     "()V"
+    ],
+    [
+     "initMinibarController",
+     "()V"
+    ],
+    [
+     "isActivityResumed",
+     "()Z"
+    ],
+    [
+     "isBottomControllerAnimationRunning",
+     "()Z"
+    ],
+    [
+     "isMiniBarShowing",
+     "()Z"
+    ],
+    [
+     "isMinibarAdShowing",
+     "()Z"
+    ],
+    [
+     "isMinibarControllerNull",
+     "()Z"
+    ],
+    [
+     "isMusicMiniBarShowing",
+     "()Z"
+    ],
+    [
+     "onActivityResult",
+     "(IILandroid/content/Intent;)V"
+    ],
+    [
+     "onDestroy",
+     "()V"
+    ],
+    [
+     "onEventMainThread",
+     "(Lcom/tencent/qqmusic/business/message/h;)V"
+    ],
+    [
+     "onEventMainThread",
+     "(Lcom/tencent/qqmusic/business/message/x;)V"
+    ],
+    [
+     "onKeyDown",
+     "(ILandroid/view/KeyEvent;)Z"
+    ],
+    [
+     "onPause",
+     "()V"
+    ],
+    [
+     "onPlayBtnClick",
+     "()V"
+    ],
+    [
+     "onPreThemeChanged",
+     "()V"
+    ],
+    [
+     "onResume",
+     "()V"
+    ],
+    [
+     "onStop",
+     "()V"
+    ],
+    [
+     "onWindowInsetsChanged",
+     "(IIIII)V"
+    ],
+    [
+     "pauseMinibar",
+     "()V"
+    ],
+    [
+     "playerChangedBy",
+     "(ILandroid/os/Bundle;)V"
+    ],
+    [
+     "prepareMinibarTipActivityHandoff",
+     "()V"
+    ],
+    [
+     "refreshStackLayout",
+     "()V"
+    ],
+    [
+     "registerBackPressedListener",
+     "(Lcom/tencent/qqmusic/activity/base/BaseFragmentActivityWithMinibar$b;)V"
+    ],
+    [
+     "resumeMiniBar",
+     "()V"
+    ],
+    [
+     "setMinibarCustomDrawable",
+     "(Landroid/graphics/drawable/Drawable;)V"
+    ],
+    [
+     "setMinibarHeight",
+     "(I)V"
+    ],
+    [
+     "setMinibarPageBackgroundColor",
+     "(I)V"
+    ],
+    [
+     "setMinibarPageColor",
+     "(III)V"
+    ],
+    [
+     "setMinibarPageColorUnavailable",
+     "()V"
+    ],
+    [
+     "setMinibarTransitionLayerColor",
+     "(I)V"
+    ],
+    [
+     "setMinibarTransitionLayerHeight",
+     "(I)V"
+    ],
+    [
+     "setMinibarTransitionReferenceViews",
+     "(Landroid/view/View;Landroid/view/View;)V"
+    ],
+    [
+     "setMinibarTransitionVisibleParts",
+     "(ZZ)V"
+    ],
+    [
+     "setSystemNavigationBarInset",
+     "(I)V"
+    ],
+    [
+     "showMiniBar",
+     "()V"
+    ],
+    [
+     "showMiniBar",
+     "(Z)V"
+    ],
+    [
+     "showMiniBarByTranslationY",
+     "()V"
+    ],
+    [
+     "showMusicMiniBar",
+     "()V"
+    ],
+    [
+     "showMusicMiniBarWithTranslate",
+     "(J)V"
+    ],
+    [
+     "showNotification",
+     "()V"
+    ],
+    [
+     "showPlayer",
+     "()V"
+    ],
+    [
+     "showPlayer",
+     "(I)V"
+    ],
+    [
+     "showPlayer",
+     "(Z)V"
+    ],
+    [
+     "showPlayer",
+     "(ZIZ)V"
+    ],
+    [
+     "updateNavBarBg",
+     "(Z)V"
+    ]
+   ],
+   "super": "com/tencent/qqmusic/activity/base/BaseFragmentActivity"
+  },
+  "com/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment": {
+   "access": 1,
+   "ctors": [
+    "()V"
+   ],
+   "fields": {
+    "b": "Landroid/content/Context;",
+    "d": "Lcom/tencent/qqmusic/fragment/morefeatures/z2;",
+    "e": "Z",
+    "f": "Z",
+    "g": "Landroidx/recyclerview/widget/RecyclerView;",
+    "h": "Lcom/tencent/qqmusic/fragment/morefeatures/x0;",
+    "i": "Landroidx/recyclerview/widget/LinearLayoutManager;",
+    "j": "Ljava/util/List;",
+    "l": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/packages/d;",
+    "m": "Z",
+    "n": "Z",
+    "o": "Landroid/view/View;",
+    "p": "Lrx/Subscription;",
+    "q": "Z",
+    "r": "Z",
+    "s": "Z",
+    "t": "Landroid/os/Handler;",
+    "u": "Ljava/lang/Runnable;"
+   },
+   "methods": [
+    [
+     "A3",
+     "()V"
+    ],
+    [
+     "B3",
+     "()V"
+    ],
+    [
+     "C3",
+     "()V"
+    ],
+    [
+     "D3",
+     "()V"
+    ],
+    [
+     "E3",
+     "()V"
+    ],
+    [
+     "F3",
+     "()V"
+    ],
+    [
+     "G3",
+     "(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;)Landroid/view/View;"
+    ],
+    [
+     "H3",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "I3",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "J3",
+     "()Z"
+    ],
+    [
+     "K3",
+     "()Z"
+    ],
+    [
+     "L3",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "M3",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "N3",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "O3",
+     "()V"
+    ],
+    [
+     "P3",
+     "(I)V"
+    ],
+    [
+     "Q3",
+     "(ILjava/lang/Object;)V"
+    ],
+    [
+     "R3",
+     "()V"
+    ],
+    [
+     "S3",
+     "()V"
+    ],
+    [
+     "T3",
+     "(Ljava/lang/String;)V"
+    ],
+    [
+     "U3",
+     "()V"
+    ],
+    [
+     "V3",
+     "()V"
+    ],
+    [
+     "W2",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;Landroid/view/View;)V"
+    ],
+    [
+     "W3",
+     "()V"
+    ],
+    [
+     "X2",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;Landroid/view/View;)V"
+    ],
+    [
+     "X3",
+     "()V"
+    ],
+    [
+     "Y2",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;Landroid/view/View;)V"
+    ],
+    [
+     "Y3",
+     "()V"
+    ],
+    [
+     "Z2",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "Z3",
+     "()V"
+    ],
+    [
+     "a3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "a4",
+     "()V"
+    ],
+    [
+     "b3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Landroid/content/Context;"
+    ],
+    [
+     "b4",
+     "()V"
+    ],
+    [
+     "c3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Z"
+    ],
+    [
+     "d3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;Z)Z"
+    ],
+    [
+     "d4",
+     "(I)V"
+    ],
+    [
+     "e3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Z"
+    ],
+    [
+     "e4",
+     "(I)V"
+    ],
+    [
+     "f3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Landroid/os/Handler;"
+    ],
+    [
+     "f4",
+     "()V"
+    ],
+    [
+     "g3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;ILjava/lang/Object;)V"
+    ],
+    [
+     "g4",
+     "()V"
+    ],
+    [
+     "h3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;I)V"
+    ],
+    [
+     "h4",
+     "(Ljava/lang/Runnable;)V"
+    ],
+    [
+     "i3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Z"
+    ],
+    [
+     "i4",
+     "(Ljava/lang/Runnable;)V"
+    ],
+    [
+     "initRecyclerView",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "initTitleBar",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "initView",
+     "()V"
+    ],
+    [
+     "j4",
+     "()V"
+    ],
+    [
+     "k3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "l3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;I)V"
+    ],
+    [
+     "m3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "n3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Z"
+    ],
+    [
+     "o3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "p3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "q3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "r3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "refreshBackground",
+     "()V"
+    ],
+    [
+     "s3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "t3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/packages/d;"
+    ],
+    [
+     "u3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Lcom/tencent/qqmusic/fragment/morefeatures/x0;"
+    ],
+    [
+     "updateRedDot",
+     "()V"
+    ],
+    [
+     "v3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)Lcom/tencent/qqmusic/fragment/morefeatures/z2;"
+    ],
+    [
+     "w3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;Ljava/lang/String;)V"
+    ],
+    [
+     "x3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "y3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;)V"
+    ],
+    [
+     "z3",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/MoreFeaturesFragment;Ljava/lang/Runnable;)V"
+    ],
+    [
+     "clear",
+     "()V"
+    ],
+    [
+     "clearView",
+     "()V"
+    ],
+    [
+     "createView",
+     "(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;"
+    ],
+    [
+     "disableAccessibility",
+     "()V"
+    ],
+    [
+     "enableAccessibility",
+     "()V"
+    ],
+    [
+     "getFromID",
+     "()I"
+    ],
+    [
+     "getView",
+     "(Ljava/lang/Object;)Landroid/view/View;"
+    ],
+    [
+     "hasPermissionToReverseNotificationColor",
+     "()Z"
+    ],
+    [
+     "initData",
+     "(Landroid/os/Bundle;)V"
+    ],
+    [
+     "isCanGotoNewFragment",
+     "(Landroid/content/Context;Lcom/tencent/qqmusic/fragment/a;Landroid/os/Bundle;I)Z"
+    ],
+    [
+     "loginOk",
+     "()V"
+    ],
+    [
+     "logoutOk",
+     "()V"
+    ],
+    [
+     "networkStateChanged",
+     "()V"
+    ],
+    [
+     "o2",
+     "(Z)V"
+    ],
+    [
+     "onCancel",
+     "(Landroid/content/DialogInterface;)V"
+    ],
+    [
+     "onConfigurationChanged",
+     "(Landroid/content/res/Configuration;)V"
+    ],
+    [
+     "onCreate",
+     "(Landroid/os/Bundle;)V"
+    ],
+    [
+     "onDestroy",
+     "()V"
+    ],
+    [
+     "onEnterAnimationEnd",
+     "(Landroid/view/animation/Animation;)V"
+    ],
+    [
+     "onEvent",
+     "(I)V"
+    ],
+    [
+     "onEvent",
+     "(ILjava/lang/Object;)V"
+    ],
+    [
+     "onEventMainThread",
+     "(Landroid/os/Message;)V"
+    ],
+    [
+     "onEventMainThread",
+     "(Lcom/tencent/qqmusic/business/autoclose/a;)V"
+    ],
+    [
+     "onEventMainThread",
+     "(Lcom/tencent/qqmusic/business/message/h;)V"
+    ],
+    [
+     "onLogin",
+     "(ILcom/tencent/qqmusic/business/user/login/loginreport/a;)V"
+    ],
+    [
+     "onLogout",
+     "()V"
+    ],
+    [
+     "onViewCreated",
+     "(Landroid/view/View;Landroid/os/Bundle;)V"
+    ],
+    [
+     "pause",
+     "()V"
+    ],
+    [
+     "resume",
+     "()V"
+    ],
+    [
+     "reverseNotificationToBlack",
+     "()Z"
+    ],
+    [
+     "setUserVisibleHint",
+     "(Z)V"
+    ],
+    [
+     "start",
+     "()V"
+    ],
+    [
+     "stop",
+     "()V"
+    ]
+   ],
+   "super": "com/tencent/qqmusic/fragment/a"
+  },
+  "com/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment": {
+   "access": 1,
+   "ctors": [
+    "()V"
+   ],
+   "fields": {
+    "INTENT_KEY_SHOW_CLOSE_REMIND_TIPS": "Ljava/lang/String;",
+    "LOGIN_KEY_NULL": "I",
+    "TAG": "Ljava/lang/String;",
+    "disposeWindowInsets": "Ljava/lang/Runnable;",
+    "itemEnum": "Ljava/lang/String;",
+    "itemStr": "Ljava/lang/String;",
+    "loginKey": "I",
+    "mContext": "Lcom/tencent/qqmusic/activity/base/BaseFragmentActivity;",
+    "mViewBack": "Landroid/widget/ImageView;",
+    "menuAdapter": "Lcom/tencent/qqmusic/fragment/morefeatures/c3;",
+    "menuLayoutManager": "Landroidx/recyclerview/widget/LinearLayoutManager;",
+    "recyclerView": "Landroidx/recyclerview/widget/RecyclerView;",
+    "rootView": "Landroid/view/View;",
+    "settingExposure": "Lcom/tencent/qqmusic/fragment/morefeatures/exposure/a;",
+    "settingFeaturesPackage": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/packages/f;",
+    "settings": "Ljava/util/List;"
+   },
+   "methods": [
+    [
+     "InitView",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "W2",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting;)Lkotlin/Unit;"
+    ],
+    [
+     "X2",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;)V"
+    ],
+    [
+     "access$000",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;)Lcom/tencent/qqmusic/activity/base/BaseFragmentActivity;"
+    ],
+    [
+     "access$100",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;)Lcom/tencent/qqmusic/fragment/morefeatures/c3;"
+    ],
+    [
+     "access$200",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;)Ljava/util/List;"
+    ],
+    [
+     "access$300",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;)Ljava/lang/String;"
+    ],
+    [
+     "access$302",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    [
+     "access$400",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;I)V"
+    ],
+    [
+     "access$500",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;)Ljava/lang/String;"
+    ],
+    [
+     "access$502",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;Ljava/lang/String;)Ljava/lang/String;"
+    ],
+    [
+     "access$600",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/SettingFeaturesFragment;)Landroidx/recyclerview/widget/RecyclerView;"
+    ],
+    [
+     "initRecyclerView",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "initSuperVipBtnConfig",
+     "()V"
+    ],
+    [
+     "initTitleBar",
+     "(Landroid/view/View;)V"
+    ],
+    [
+     "jumpToItem",
+     "(I)V"
+    ],
+    [
+     "lambda$initRecyclerView$0",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting;)Lkotlin/Unit;"
+    ],
+    [
+     "lambda$refreshSettings$1",
+     "()V"
+    ],
+    [
+     "refreshBackground",
+     "()V"
+    ],
+    [
+     "refreshSettings",
+     "()V"
+    ],
+    [
+     "setLoginKey",
+     "(I)V"
+    ],
+    [
+     "showSimpleModeTip",
+     "()V"
+    ],
+    [
+     "updateUi",
+     "()V"
+    ],
+    [
+     "clear",
+     "()V"
+    ],
+    [
+     "clearView",
+     "()V"
+    ],
+    [
+     "createView",
+     "(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;"
+    ],
+    [
+     "getFromID",
+     "()I"
+    ],
+    [
+     "getView",
+     "(Ljava/lang/Object;)Landroid/view/View;"
+    ],
+    [
+     "hasPermissionToReverseNotificationColor",
+     "()Z"
+    ],
+    [
+     "initData",
+     "(Landroid/os/Bundle;)V"
+    ],
+    [
+     "isCanGotoNewFragment",
+     "(Landroid/content/Context;Lcom/tencent/qqmusic/fragment/a;Landroid/os/Bundle;I)Z"
+    ],
+    [
+     "loginOk",
+     "()V"
+    ],
+    [
+     "logoutOk",
+     "()V"
+    ],
+    [
+     "onAttach",
+     "(Landroid/content/Context;)V"
+    ],
+    [
+     "onAuthFail",
+     "(I)V"
+    ],
+    [
+     "onAuthSuccess",
+     "(Lcom/tencent/qqmusic/dlna/qplay/bean/QPlayWifiDevice;Lcom/tencent/qqmusic/business/bluetooth/verify/q1;Ljava/lang/String;Ljava/lang/String;)V"
+    ],
+    [
+     "onBluetoothDeviceConnected",
+     "(Landroid/bluetooth/BluetoothDevice;)V"
+    ],
+    [
+     "onBluetoothDeviceDisconnected",
+     "()V"
+    ],
+    [
+     "onConfigRequested",
+     "(Lcom/tencent/qqmusic/business/bluetooth/verify/s1;)V"
+    ],
+    [
+     "onDestroy",
+     "()V"
+    ],
+    [
+     "onEnterAnimationEnd",
+     "(Landroid/view/animation/Animation;)V"
+    ],
+    [
+     "onEvent",
+     "(I)V"
+    ],
+    [
+     "onEvent",
+     "(ILjava/lang/Object;)V"
+    ],
+    [
+     "onEventMainThread",
+     "(Lcom/tencent/qqmusic/business/message/h;)V"
+    ],
+    [
+     "onViewCreated",
+     "(Landroid/view/View;Landroid/os/Bundle;)V"
+    ],
+    [
+     "onWifiDeviceConnected",
+     "(Lcom/tencent/qqmusic/dlna/qplay/bean/QPlayWifiDevice;)V"
+    ],
+    [
+     "onWifiDeviceDisConnected",
+     "(Lcom/tencent/qqmusic/dlna/qplay/bean/QPlayWifiDevice;)V"
+    ],
+    [
+     "pause",
+     "()V"
+    ],
+    [
+     "resume",
+     "()V"
+    ],
+    [
+     "reverseNotificationToBlack",
+     "()Z"
+    ],
+    [
+     "setArguments",
+     "(Landroid/os/Bundle;)V"
+    ],
+    [
+     "start",
+     "()V"
+    ],
+    [
+     "stop",
+     "()V"
+    ]
+   ],
+   "super": "com/tencent/qqmusic/fragment/a"
+  },
+  "com/tencent/qqmusic/fragment/morefeatures/settings/base/BaseSettingPackage": {
+   "access": 1025,
+   "ctors": [
+    "(Landroid/content/Context;Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingEvent;Landroid/os/Bundle;)V"
+   ],
+   "fields": {
+    "bundle": "Landroid/os/Bundle;",
+    "context": "Landroid/content/Context;",
+    "host": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingEvent;",
+    "settingProviders": "Ljava/util/List;",
+    "settings": "Ljava/util/List;"
+   },
+   "methods": [
+    [
+     "getSetting",
+     "(Ljava/lang/Object;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting;"
+    ],
+    [
+     "getSettingPosition",
+     "(Ljava/lang/Object;)I"
+    ],
+    [
+     "getSettings",
+     "()Ljava/util/List;"
+    ],
+    [
+     "getView",
+     "(Ljava/lang/Object;)Landroid/view/View;"
+    ],
+    [
+     "notifyEvent",
+     "(I)V"
+    ],
+    [
+     "notifyEvent",
+     "(ILjava/lang/Object;)V"
+    ],
+    [
+     "onCreate",
+     "()V"
+    ],
+    [
+     "onDestroy",
+     "()V"
+    ],
+    [
+     "onEvent",
+     "(I)V"
+    ],
+    [
+     "onEvent",
+     "(ILjava/lang/Object;)V"
+    ],
+    [
+     "onExposure",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting;)V"
+    ],
+    [
+     "onPause",
+     "()V"
+    ],
+    [
+     "onResume",
+     "()V"
+    ],
+    [
+     "rebuildSetting",
+     "()V"
+    ]
+   ],
+   "super": "java/lang/Object"
+  },
+  "com/tencent/qqmusic/fragment/morefeatures/settings/base/Setting": {
+   "access": 1,
+   "ctors": [
+    "(Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;)V",
+    "(Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$1;)V"
+   ],
+   "fields": {
+    "TAG": "Ljava/lang/String;",
+    "TYPE_BLANK": "I",
+    "TYPE_BUTTON_WITHOUT_ARROW": "I",
+    "TYPE_BUTTON_WITH_ARROW": "I",
+    "TYPE_DEBUG_EDIT_TEXT": "I",
+    "TYPE_GROUP_BLANK_FOOTER": "I",
+    "TYPE_GRUOP_BLANK_HEADER": "I",
+    "TYPE_MORE_APP": "I",
+    "TYPE_NONE": "I",
+    "TYPE_SECTION": "I",
+    "TYPE_SWITCH": "I",
+    "TYPE_TIME_LINE": "I",
+    "canRightDescRedDotShowTogether": "Z",
+    "contentDescription": "Ljava/lang/String;",
+    "context": "Landroid/content/Context;",
+    "digitalRedDotListener": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$c;",
+    "digitalRedDotNum": "I",
+    "ext": "Ljava/util/Map;",
+    "isEnable": "Z",
+    "onClickListener": "Landroid/view/View$OnClickListener;",
+    "onLongClickListener": "Landroid/view/View$OnLongClickListener;",
+    "onSwitchListener": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$d;",
+    "onTouchListener": "Landroid/view/View$OnTouchListener;",
+    "redDotListener": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$e;",
+    "showRedDot": "Z",
+    "subRightDesc": "Ljava/lang/String;",
+    "subRightIcon": "Ljava/lang/String;",
+    "subTitleBelowText": "Ljava/lang/String;",
+    "subTitleRightText": "Ljava/lang/String;",
+    "switchOn": "Z",
+    "tag": "Ljava/lang/Object;",
+    "titleText": "Ljava/lang/String;",
+    "type": "I"
+   },
+   "methods": [
+    [
+     "builder",
+     "(Landroid/content/Context;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "clone",
+     "()Ljava/lang/Object;"
+    ],
+    [
+     "getContentDescription",
+     "()Ljava/lang/String;"
+    ],
+    [
+     "getDigitalRedDotListener",
+     "()Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$c;"
+    ],
+    [
+     "getDigitalRedDotNum",
+     "()I"
+    ],
+    [
+     "getExt",
+     "()Ljava/util/Map;"
+    ],
+    [
+     "getOnClickListener",
+     "()Landroid/view/View$OnClickListener;"
+    ],
+    [
+     "getOnLongClickListener",
+     "()Landroid/view/View$OnLongClickListener;"
+    ],
+    [
+     "getOnSwitchListener",
+     "()Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$d;"
+    ],
+    [
+     "getOnTouchListener",
+     "()Landroid/view/View$OnTouchListener;"
+    ],
+    [
+     "getRedDotListener",
+     "()Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$e;"
+    ],
+    [
+     "getSubRightDesc",
+     "()Ljava/lang/String;"
+    ],
+    [
+     "getSubRightIcon",
+     "()Ljava/lang/String;"
+    ],
+    [
+     "getSubTitleBelowText",
+     "()Ljava/lang/String;"
+    ],
+    [
+     "getSubTitleRightText",
+     "()Ljava/lang/String;"
+    ],
+    [
+     "getTag",
+     "()Ljava/lang/Object;"
+    ],
+    [
+     "getTitleText",
+     "()Ljava/lang/String;"
+    ],
+    [
+     "getType",
+     "()I"
+    ],
+    [
+     "isCanRightDescRedDotShowTogether",
+     "()Z"
+    ],
+    [
+     "isEnable",
+     "()Z"
+    ],
+    [
+     "isShowRedDot",
+     "()Z"
+    ],
+    [
+     "isSwitchOn",
+     "()Z"
+    ],
+    [
+     "setCanRightDescRedDotShowTogether",
+     "(Z)V"
+    ],
+    [
+     "setContentDescription",
+     "(Ljava/lang/String;)V"
+    ],
+    [
+     "setDigitalRedDotNum",
+     "(I)V"
+    ],
+    [
+     "setEnable",
+     "(Z)V"
+    ],
+    [
+     "setExt",
+     "(Ljava/util/Map;)V"
+    ],
+    [
+     "setOnClickListener",
+     "(Landroid/view/View$OnClickListener;)V"
+    ],
+    [
+     "setOnSwitchListener",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$d;)V"
+    ],
+    [
+     "setOnTouchListener",
+     "(Landroid/view/View$OnTouchListener;)V"
+    ],
+    [
+     "setRightDesc",
+     "(I)V"
+    ],
+    [
+     "setRightDesc",
+     "(Ljava/lang/String;)V"
+    ],
+    [
+     "setRightIcon",
+     "(Ljava/lang/String;)V"
+    ],
+    [
+     "setShowRedDot",
+     "(Z)V"
+    ],
+    [
+     "setSubTitleBelowText",
+     "(Ljava/lang/String;)V"
+    ],
+    [
+     "setSubTitleRightText",
+     "(Ljava/lang/String;)V"
+    ],
+    [
+     "setSwitchOn",
+     "(Z)V"
+    ],
+    [
+     "setTag",
+     "(I)V"
+    ],
+    [
+     "setTitleText",
+     "(Ljava/lang/String;)V"
+    ],
+    [
+     "setType",
+     "(I)V"
+    ]
+   ],
+   "super": "java/lang/Object"
+  },
+  "com/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder": {
+   "access": 17,
+   "ctors": [
+    "(Landroid/content/Context;)V"
+   ],
+   "fields": {
+    "canRightDescRedDotShowTogether": "Z",
+    "contentDescription": "Ljava/lang/String;",
+    "context": "Landroid/content/Context;",
+    "digitalRedDotListener": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$c;",
+    "digitalRedDotNum": "I",
+    "isEnable": "Z",
+    "onClickListener": "Landroid/view/View$OnClickListener;",
+    "onLongClickListener": "Landroid/view/View$OnLongClickListener;",
+    "onSwitchListener": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$d;",
+    "onTouchListener": "Landroid/view/View$OnTouchListener;",
+    "redDotListener": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$e;",
+    "showRedDot": "Z",
+    "subRightDesc": "Ljava/lang/String;",
+    "subRightIcon": "Ljava/lang/String;",
+    "subTitleBelowText": "Ljava/lang/String;",
+    "subTitleRightText": "Ljava/lang/String;",
+    "tag": "Ljava/lang/Object;",
+    "titleText": "Ljava/lang/String;",
+    "type": "I"
+   },
+   "methods": [
+    [
+     "assertListenerNonNull",
+     "()V"
+    ],
+    [
+     "assertTypeSpecify",
+     "()V"
+    ],
+    [
+     "bottomTitle",
+     "(I)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "bottomTitle",
+     "(Ljava/lang/String;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "build",
+     "()Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting;"
+    ],
+    [
+     "canRightDescRedDotShowTogether",
+     "(Z)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "click",
+     "(Landroid/view/View$OnClickListener;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "contentDescription",
+     "(I)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "contentDescription",
+     "(Ljava/lang/String;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "digitalRedDot",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$c;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "digitalRedDotNum",
+     "(I)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "longClick",
+     "(Landroid/view/View$OnLongClickListener;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "reddot",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$e;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "rightTitle",
+     "(I)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "rightTitle",
+     "(Ljava/lang/String;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "setEnable",
+     "(Z)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "subRightDesc",
+     "(I)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "subRightDesc",
+     "(Ljava/lang/String;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "subRightIcon",
+     "(Ljava/lang/String;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "switcher",
+     "(Lcom/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$d;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "tag",
+     "(Ljava/lang/Object;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "title",
+     "(I)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "title",
+     "(Ljava/lang/String;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "touch",
+     "(Landroid/view/View$OnTouchListener;)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ],
+    [
+     "type",
+     "(I)Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting$Builder;"
+    ]
+   ],
+   "super": "java/lang/Object"
+  },
+  "com/tencent/qqmusic/fragment/morefeatures/settings/base/SettingEvent": {
+   "access": 1537,
+   "ctors": [],
+   "fields": {
+    "EVENT_AUTO_CLOSE_OFF": "I",
+    "EVENT_AUTO_CLOSE_ON": "I",
+    "EVENT_HIDE_LOCK_LYRIC": "I",
+    "EVENT_HIDE_TIME_LINE": "I",
+    "EVENT_LOGIN_OK": "I",
+    "EVENT_LOGOUT_OK": "I",
+    "EVENT_MC_RED_DOT_HIDE": "I",
+    "EVENT_MC_RED_DOT_SHOW": "I",
+    "EVENT_MUSIC_PUBLISH_RESP": "I",
+    "EVENT_MU_HIDE": "I",
+    "EVENT_ON_LOGOUT": "I",
+    "EVENT_PC_RED_DOT_HIDE": "I",
+    "EVENT_PC_RED_DOT_SHOW": "I",
+    "EVENT_REFRESH_ALL_SETTING": "I",
+    "EVENT_REFRESH_DEMO_PLUGIN_ENTRANCE_TAB": "I",
+    "EVENT_SHOW_LOCK_LYRIC": "I",
+    "EVENT_SHOW_TIME_LINE": "I",
+    "EVENT_UPDATE_AUTO_CLOSE_TYPE": "I",
+    "EVENT_UPDATE_RED_DOT": "I",
+    "EVENT_UPDATE_TIME": "I"
+   },
+   "methods": [
+    [
+     "getView",
+     "(Ljava/lang/Object;)Landroid/view/View;"
+    ],
+    [
+     "onEvent",
+     "(I)V"
+    ],
+    [
+     "onEvent",
+     "(ILjava/lang/Object;)V"
+    ]
+   ],
+   "super": "java/lang/Object"
+  },
+  "com/tencent/qqmusic/fragment/morefeatures/settings/packages/d": {
+   "access": 1,
+   "ctors": [
+    "(Landroid/content/Context;Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingEvent;Landroid/os/Bundle;)V"
+   ],
+   "fields": {
+    "b": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting;",
+    "d": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting;",
+    "e": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/Setting;",
+    "f": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingProvider;",
+    "g": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingProvider;",
+    "h": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingProvider;",
+    "i": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingProvider;",
+    "j": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingProvider;",
+    "l": "Lcom/tencent/qqmusic/fragment/morefeatures/settings/providers/y1;",
+    "m": "I",
+    "n": "Lrx/Subscription;"
+   },
+   "methods": [
+    [
+     "a",
+     "()Lcom/tencent/qqmusic/fragment/morefeatures/settings/base/SettingProvider;"
+    ],
+    [
+     "d",
+     "()V"
+    ],
+    [
+     "f",
+     "()V"
+    ],
+    [
+     "b",
+     "()I"
+    ],
+    [
+     "c",
+     "()V"
+    ],
+    [
+     "createSettingProvider",
+     "()Ljava/util/concurrent/CopyOnWriteArrayList;"
+    ],
+    [
+     "e",
+     "()V"
+    ],
+    [
+     "g",
+     "(Z)V"
+    ],
+    [
+     "h",
+     "(Lcom/tencent/qqmusic/business/ugcauthority/c;)V"
+    ],
+    [
+     "i",
+     "()V"
+    ],
+    [
+     "onDestroy",
+     "()V"
+    ],
+    [
+     "onEvent",
+     "(I)V"
+    ],
+    [
+     "onLogin",
+     "(ILcom/tencent/qqmusic/business/user/login/loginreport/a;)V"
+    ],
+    [
+     "onLogout",
+     "()V"
+    ],
+    [
+     "onResume",
+     "()V"
+    ],
+    [
+     "onSuccess",
+     "()V"
+    ]
+   ],
+   "super": "com/tencent/qqmusic/fragment/morefeatures/settings/base/BaseSettingPackage"
+  },
+  "com/tencent/qqmusic/fragment/morefeatures/settings/view/SettingView$d": {
+   "access": 1537,
+   "ctors": [],
+   "fields": {},
+   "methods": [
+    [
+     "isSwitchOn",
+     "()Z"
+    ],
+    [
+     "onSwitchStatusChange",
+     "(Z)V"
+    ]
+   ],
+   "super": "java/lang/Object"
+  }
+ },
+ "drawer": "com/tencent/qqmusic/fragment/morefeatures/settings/packages/d",
+ "drawer_chain": [
+  "com/tencent/qqmusic/fragment/morefeatures/settings/packages/d",
+  "com/tencent/qqmusic/fragment/morefeatures/settings/base/BaseSettingPackage",
+  "java/lang/Object"
+ ],
+ "source": "wandoujia",
+ "version_code": 7808,
+ "version_name": "21.0.6.8"
+}

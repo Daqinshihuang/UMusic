@@ -52,6 +52,8 @@ public class Entry implements XposedInterface {
  public void expected(String f){expected.add(f);}public void installed(String f){installed.add(f);}public void hit(String f){hits.add(f);}
  public void warning(String f,String t,Throwable e){warnings.add(t+":"+e.getClass().getSimpleName());}
  public void note(String f,String d){notes.add(d);}
+ public void debug(String f,String d){}
+ public static boolean defaultOn(String f){return !("copy_enhance".equals(f)||"home_auto_refresh".equals(f));}
  public static class Prefs implements android.content.SharedPreferences {public final Map<String,Boolean> data=new HashMap<>();public final Map<String,String> strings=new HashMap<>();public boolean getBoolean(String k,boolean v){return data.getOrDefault(k,v);}public String getString(String k,String d){return strings.getOrDefault(k,d);}public Editor edit(){return new Editor(){public Editor putBoolean(String k,boolean v){data.put(k,v);return this;}public Editor putString(String k,String v){strings.put(k,v);return this;}public Editor remove(String k){strings.remove(k);data.remove(k);return this;}public void apply(){}};}}
 }''')
 source(BASE+'.SettingEvent',f'''package {BASE};public interface SettingEvent {{void onEvent(int n);}}''')
@@ -174,7 +176,15 @@ public class NativeSettingsContractTest {{
   HostSettings.install(module,NativeSettingsContractTest.class.getClassLoader());
   check(!Entry.hooks.isEmpty(),"a single failing hook keeps the rest");
   check(module.installed.contains("settings"),"integration still installs");
-  System.out.println("PASS: base-class row injection, entry survives rebuilds, anchor-less drawer fallback, switch persistence, no duplicate rows, per-hook isolation");
+  // --- a required hook failing is recoverable: the entry must not stay dead for the process
+  Entry.failId="umusic-settings-rebuild";Entry.hooks.clear();module.installed.clear();module.warnings.clear();
+  check(!HostSettings.install(module,NativeSettingsContractTest.class.getClassLoader()),"failed setup reports false");
+  check(Entry.hooks.isEmpty(),"failed setup rolls every hook back");
+  check(!module.installed.contains("settings"),"failed setup is not marked installed");
+  Entry.failId=null;
+  check(HostSettings.install(module,NativeSettingsContractTest.class.getClassLoader()),"retry succeeds once the cause is gone");
+  check(module.installed.contains("settings"),"retry marks the integration installed");
+  System.out.println("PASS: base-class row injection, entry survives rebuilds, anchor-less drawer fallback, switch persistence, no duplicate rows, per-hook isolation, failed setup is retryable");
  }}
 }}''')
 source_dir=ROOT/'app/src/main/java/io/github/daqinshihuang/umusic'
@@ -285,7 +295,8 @@ with tempfile.TemporaryDirectory(prefix='umusic-native-contract-') as directory:
         '    static final boolean DEBUG = true;\n}\n')
     output=work/'classes';output.mkdir()
     java=[str(work/name) for name in files]+[str(real),str(source_dir/'StatusText.java'),str(source_dir/'HostDb.java'),str(source_dir/'HostValidator.java')]
-    r=subprocess.run(['javac','-encoding','UTF-8','-cp',str(ANDROID_JAR),'-d',str(output)]+java,check=True,capture_output=True,text=True)
+    r=subprocess.run(['javac','-encoding','UTF-8','-cp',str(ANDROID_JAR),'-d',str(output)]+java,check=False,capture_output=True,text=True)
+    if r.returncode:raise SystemExit(r.stderr[-4000:])
     r.check_returncode()
     subprocess.run(['java','-cp',str(output)+':'+str(ANDROID_JAR),'io.github.daqinshihuang.umusic.NativeSettingsContractTest'],check=True)
     subprocess.run(['java','-cp',str(output)+':'+str(ANDROID_JAR),'io.github.daqinshihuang.umusic.HostDbTest'],check=True)

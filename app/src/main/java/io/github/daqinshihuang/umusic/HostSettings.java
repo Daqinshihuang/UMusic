@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import io.github.libxposed.api.XposedInterface;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -70,13 +69,30 @@ final class HostSettings {
     private Method newBuilder,build,getTag,getTitle,getType,builderTitle,builderType,builderTag,builderClick,builderSwitcher,setSwitchOn,addSecondFragment;
     private final List<XposedInterface.HookHandle> handles=new ArrayList<>();
     private final List<String> notes=new ArrayList<>();
+    private final java.util.Set<String> reportedFailures=java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private final java.util.Map<Class<?>,Method> argumentsMethods=java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+    private static final Method MISSING;
+    static{
+        try{MISSING=Object.class.getMethod("toString");}catch(NoSuchMethodException e){throw new AssertionError(e);}
+    }
 
     private HostSettings(Entry module){this.module=module;}
 
-    static void install(Entry module,ClassLoader cl){
+    static boolean install(Entry module,ClassLoader cl){
         HostSettings integration=new HostSettings(module);
-        try{integration.setup(cl);Log.i("UMusic","native settings integration installed: "+integration.notes);module.note("settings",integration.notes.toString());}
-        catch(Throwable t){module.warning("settings","setup",t);module.note("settings","notes="+integration.notes);integration.rollback();Log.e("UMusic","native settings integration unavailable",t);}
+        try{
+            integration.setup(cl);
+        }catch(Throwable t){
+            module.warning("settings","setup",t);module.note("settings","notes="+integration.notes);
+            integration.rollback();Log.e("UMusic","native settings integration unavailable",t);
+            return false;
+        }
+        // Everything below merely improves the page. A missing symbol here must not undo a
+        // working entry, which is why it runs after the required hooks are committed.
+        try{integration.setupOptional();}catch(Throwable t){module.warning("settings","optional",t);}
+        Log.i("UMusic","native settings integration installed: "+integration.notes);
+        module.note("settings",integration.notes.toString());
+        return true;
     }
 
     private void setup(ClassLoader cl)throws Exception{
@@ -122,12 +138,19 @@ final class HostSettings {
         catch(Throwable ignored){minibarClass=null;}
         // The constructor fills settings from the providers; rebuildSetting() refills them on
         // every refresh. Decorating after both keeps the entry alive across rebuilds without
-        // ever touching a provider list.
+        // ever touching a provider list. The rebuild hook is the one that must exist: the
+        // constructor already calls it on current builds, so a changed constructor signature
+        // only costs one redundant signal, not the entry.
         drawerPackageClass=scanDrawerPackage(cl);
         notes.add("drawer="+(drawerPackageClass==null?"content-only":drawerPackageClass.getSimpleName()));
-        Constructor<?> ctor=baseClass.getDeclaredConstructor(Context.class,eventClass,Bundle.class);
-        hookRowList(ctor,"umusic-settings-package");
         hookRowList(baseClass.getDeclaredMethod("rebuildSetting"),"umusic-settings-rebuild");
+        try{hookRowList(baseClass.getDeclaredConstructor(Context.class,eventClass,Bundle.class),"umusic-settings-package");}
+        catch(Throwable t){notes.add("ctor:"+t.getClass().getSimpleName());module.debug("settings","constructor hook unavailable");}
+        module.installed("settings");
+    }
+
+    /** Title handling and page suppression: cosmetic, individually optional. */
+    private void setupOptional(){
         try{
             Method title=pageFragmentClass.getDeclaredMethod("initTitleBar",View.class);
             handles.add(module.hook(title).setId("umusic-settings-title")
@@ -136,7 +159,7 @@ final class HostSettings {
                         if(markedPage(c.getThisObject()))renameTitle((View)c.getArg(0));
                         return result;
                     }));
-        }catch(Throwable t){notes.add("title-hook:"+t.getClass().getSimpleName());module.warning("settings","title-hook",t);}
+        }catch(Throwable t){notes.add("title-hook:"+t.getClass().getSimpleName());module.debug("settings","title hook unavailable");}
         for(String name:new String[]{"initSuperVipBtnConfig","showSimpleModeTip"}){
             try{
                 Method m=pageFragmentClass.getDeclaredMethod(name);
@@ -144,7 +167,6 @@ final class HostSettings {
                         .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(c->markedPage(c.getThisObject())?null:c.proceed()));
             }catch(Throwable t){notes.add(name+":"+t.getClass().getSimpleName());}
         }
-        module.installed("settings");
     }
 
     /**
@@ -182,7 +204,13 @@ final class HostSettings {
 
     private boolean markedPage(Object fragment){
         try{
-            Method getArguments=fragment.getClass().getMethod("getArguments");
+            Method getArguments=argumentsMethods.get(fragment.getClass());
+            if(getArguments==null){
+                try{getArguments=fragment.getClass().getMethod("getArguments");}
+                catch(NoSuchMethodException missing){getArguments=MISSING;}
+                argumentsMethods.put(fragment.getClass(),getArguments);
+            }
+            if(getArguments==MISSING)return false;
             Object b=getArguments.invoke(fragment);
             return b instanceof Bundle&&((Bundle)b).getBoolean(TAG,false);
         }catch(Throwable t){return false;}
@@ -209,6 +237,7 @@ final class HostSettings {
             List<Object> settings=settingsOf(pkg);
             if(settings==null)return;
             if(marked(pkg)){renderModulePage(pkg,settings);return;}
+            if(settings.isEmpty())return;
             if(containsMarker(settings))return;
             int at=entryPosition(settings);
             if(at<0){
@@ -222,7 +251,12 @@ final class HostSettings {
             settings.add(at,entry);
             module.note("settings","drawer entry at="+at+" of="+settings.size());
             module.hit("settings");
-        }catch(Throwable t){module.warning("settings","decorate",t);}
+        }catch(Throwable t){
+            // A rebuild happens on every drawer open; repeating the same failure would flood
+            // the log and the error field, so each distinct cause is reported once.
+            String reason=t.getClass().getSimpleName();
+            if(reportedFailures.add(reason))module.warning("settings","decorate",t);
+        }
     }
 
     /** True when one of our rows is already in the list (rebuild-safe). */
@@ -334,7 +368,7 @@ final class HostSettings {
 
     /** New QMHelper-fused switches default off unless the user opts in. */
     private static boolean defaultOn(String key){
-        return !("copy_enhance".equals(key)||"home_auto_refresh".equals(key));
+        return Entry.defaultOn(key);
     }
 
     static boolean isOn(SharedPreferences prefs,String key){
