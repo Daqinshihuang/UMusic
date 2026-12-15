@@ -1,7 +1,6 @@
 {
   "schema": 2,
   "versionName": "21.0.6.8",
-  "versionCode": 7808,
   "source": "generated",
   "verified": false,
   "createdAt": 0,
@@ -9,6 +8,10 @@
     "splash.gate": "com/tencent/qqmusic/business/ad/splash/f#a",
     "search.hot_ad": "com/tencent/qqmusic/fragment/search/q#i1",
     "vip.remind": "com/tencent/qqmusic/dialog/vipremind/f#q",
+    "ad.free_listen_route": "com.tencent.qqmusic.fragment.jump.k#H(android.content.Context,java.lang.String)",
+    "ad.green_trial_dialog": "com.tencent.qqmusic.business.ad.freemode.x1#f0()",
+    "ad.green_trial_reset": "com.tencent.qqmusic.business.ad.freemode.x1$f#e(int)",
+    "cgi.response": "com.tencent.qqmusiccommon.cgi.response.parser.a#d(com.tencent.qqmusiccommon.cgi.response.ModuleResp,java.lang.String,com.google.gson.JsonObject,com.tencent.qqmusiccommon.cgi.converter.base.c)",
     "comment.ad_manager": "com.tencent.qqmusic.business.ad.comment.c$a#onAdLoaded(java.util.List)",
     "more.red_dot_bind": "com.tencent.qqmusic.fragment.morefeatures.x0#onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int)",
     "more.red_dot_row": "com.tencent.qqmusic.fragment.morefeatures.x0$e#M",
@@ -20,6 +23,9 @@
     "player.rotate_request": "com.tencent.qqmusic.business.playercommon.normalplayer.optimized.ad.a#c(com.tencent.qqmusicplayerprocess.network.w)",
     "player.share_guide": "com.tencent.qqmusic.business.playernew.view.do#M6(int)",
     "player.yuanbao_gate": "com.tencent.qqmusic.business.playernew.view.playersong.multimodeentrance.n#e(int)",
+    "push.all_songs": "com.tencent.qqmusic.business.ad.freemode.push.f#q()",
+    "push.car_ad": "com.tencent.qqmusic.business.ad.carAd.d#m(android.content.Context,android.app.Notification)",
+    "push.free_mode": "com.tencent.qqmusic.business.ad.freemode.push.f#r()",
     "search.ai_logo": "com.tencent.qqmusic.fragment.search.OnlineSearchFragment#M5(boolean)",
     "search.ai_logo_view": "com.tencent.qqmusic.fragment.search.OnlineSearchFragment#E0",
     "search.hint_text": "com.tencent.qqmusic.fragment.search.OnlineSearchFragment#a5(com.tencent.qqmusic.business.online.response.gson.SearchResultHintItemGson)",
@@ -27,6 +33,7 @@
     "search.yuanbao_view": "com.tencent.qqmusic.fragment.search.OnlineSearchFragment#C0",
     "sound.rights_async": "com.tencent.qqmusic.activity.soundfx.supersound.rights.SoundEffectRightsManager#R(int,int)",
     "sound.rights_sync": "com.tencent.qqmusic.activity.soundfx.supersound.rights.SoundEffectRightsManager#e0(int,int)",
+    "vip.weak_reminder": "com.tencent.qqmusic.business.playernew.view.cj#n2(com.tencent.qqmusic.business.playernew.view.bi,java.lang.String,android.view.View,android.view.View,android.view.View,android.view.View,com.tme.qqmusic.knative.data.KuiklyRouterInfo)",
     "player.bottom.enqueue": "com.tencent.qqmusic.business.playernew.view.playersong.guidepop.y#d7(com.tencent.qqmusic.business.playernew.view.playersong.guidepop.GuidePopEvent)",
     "player.bottom.type": "com.tencent.qqmusic.business.playernew.view.playersong.guidepop.GuidePopEvent#d()",
     "player.bottom.show": "com.tencent.qqmusic.business.playernew.view.playersong.guidepop.GuidePopEvent#h()",
@@ -37,13 +44,13 @@
     "cast.progress": "com.tencent.qqmusicplayerprocess.audio.playlist.w#k2()",
     "cast.resume": "com.tencent.qqmusicplayerprocess.audio.playlist.w$b#run()",
     "cast.play": "com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnp#play(com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnpDevice)",
-    "cast.pause": "com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnp#pause(com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnpDevice)",
-    "cgi.response": "com.tencent.qqmusiccommon.cgi.response.parser.a#d(com.tencent.qqmusiccommon.cgi.response.ModuleResp,java.lang.String,com.google.gson.JsonObject,com.tencent.qqmusiccommon.cgi.converter.base.c)"
+    "cast.pause": "com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnp#pause(com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnpDevice)"
   },
   "version": "21.0.6.8",
   "apk": {
     "size": 213115764,
     "md5": "11071471FD039049E233EC25F126B4D4"
   },
-  "extractionRevision": 1
+  "versionCode": 7808,
+  "extractionRevision": 2
 }
