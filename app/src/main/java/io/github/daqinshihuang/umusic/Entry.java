@@ -338,6 +338,8 @@ public final class Entry extends XposedModule {
         AdFeatures.installResolvedRotate(this,loader,record,true);
         MembershipFeatures.installRights(this,loader,soundRole(record,"sound.rights_async"),soundRole(record,"sound.rights_sync"));
         OptionalFeatures.installResolved(this,record,loader);
+        PushFeatures.installResolved(this,record,loader);
+        CgiFeatures.installResolved(this,record,loader);
         castSupported=CastSync.supports(loader,record);
         if (playerBottomInstalled.compareAndSet(false, true)
                 && !AdFeatures.installPlayerBottomPromotions(this, loader, record)) {

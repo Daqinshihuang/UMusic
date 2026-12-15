@@ -51,6 +51,8 @@ final class HostSettings {
                     new Row("minibar_promo","隐藏迷你播放器音效推广"),new Row("home_promo","隐藏首页运营推广"),
                     new Row("mine","净化我的页广告"),new Row("search_ads","去除搜索页广告"),
                     new Row("comment_ads","屏蔽评论区广告"),
+                    new Row("block_comment_banners","屏蔽评论横幅广告"),
+                    new Row("block_promotional_push","拦截推广通知"),
                     new Row("audio_ads","拦截电台与长音频广告"),new Row("recognize_ads","拦截听歌识曲广告"),
                     new Row("car_ads","拦截车载推广弹窗")),
             new Group("界面与入口",new Row("home_search_hint","隐藏首页搜索推荐词"),

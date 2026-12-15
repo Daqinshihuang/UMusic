@@ -153,7 +153,7 @@ public class NativeSettingsContractTest {{
   check(pageRows.stream().filter(s->s.type==9).count()==5,"native card footers");
   check(pageRows.stream().filter(s->s.type==6).count()==5,"native space between groups");
   var switches=pageRows.stream().filter(s->s.type==0).toList();
-  check(switches.size()==37,"all options remain visible: "+switches.size());
+  check(switches.size()==39,"all options remain visible: "+switches.size());
   check(pageRows.stream().map(s->s.tag).distinct().count()==pageRows.size(),"distinct host row tags");
   for(Setting s:switches)check(s.listener!=null&&s.tag instanceof Integer,"switch contract: "+s.title);
   Setting cast=switches.get(2);
@@ -169,7 +169,7 @@ public class NativeSettingsContractTest {{
   check(Boolean.FALSE.equals(module.prefs.data.get("cast_sync"))&&module.castPreferenceUpdates==2,"playback process notified for both switches");
   page.rebuildSetting();
   check(!page.getSettings().stream().filter(s->s.type==0).findFirst().get().listener.isSwitchOn(),"preference survives a rebuild");
-  check(page.getSettings().size()==pageRows.size()&&page.getSettings().size()==58,"rebuild does not duplicate rows");
+  check(page.getSettings().size()==pageRows.size()&&page.getSettings().size()==60,"rebuild does not duplicate rows");
   // --- per-hook isolation: one failing hook must not discard the integration
   Entry.failId="umusic-settings-title";Entry.hooks.clear();
   module.warnings.clear();module.installed.clear();
