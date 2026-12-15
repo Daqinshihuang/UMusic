@@ -1,6 +1,8 @@
 package io.github.daqinshihuang.umusic;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -97,12 +99,27 @@ public final class SettingsActivity extends Activity {
         summary.addView(label("日志由模块在 QQ 音乐进程内写入，启动宿主并触发功能后才会产生。", 12, MUTED, false));
         body.addView(summary);
 
+        boolean running = LogStore.count(this, LogStore.RUN) + LogStore.count(this, LogStore.ERROR) > 0;
+        LinearLayout state = card();
+        state.addView(label(running ? "模块状态：已检测到运行记录" : "模块状态：尚未检测到运行记录",
+                15, running ? HEADER : Color.rgb(176, 64, 32), true));
+        state.addView(label("宿主适配记录：" + hostVersions(), 12, MUTED, false));
+        state.addView(label(running
+                ? "在 QQ 音乐中打开「我的 → 更多 → U音设置」可调整功能开关。"
+                : "请先在框架中启用本模块并勾选 QQ 音乐作用域，强制停止宿主后重新打开；"
+                + "启动时应出现「U音助手已加载」提示。若仍为空，说明模块没有被框架加载。",
+                12, MUTED, false));
+        body.addView(state);
+
+        body.addView(primary("打开 QQ 音乐", this::openHost));
+        body.addView(entry("复制诊断信息", "版本、日志计数与适配记录", this::copyDiagnostics));
+
         body.addView(entry("运行记录", "模块加载、功能注册与拦截记录", () -> openLog(RUN, LogStore.RUN)));
         body.addView(entry("异常记录", "Hook 失败、未捕获异常与堆栈", () -> openLog(ERROR, LogStore.ERROR)));
         body.addView(entry("抓包记录", "模块发起的签到与其他 CGI 回执", () -> openLog(CAPTURE, LogStore.CAPTURE)));
         body.addView(entry("关于", "版本信息与最新版本下载", this::about));
 
-        body.addView(label("入口：QQ 音乐 → 我的 → 右上角更多 → 原设置下一行「U音助手设置」", 12, MUTED, false));
+        body.addView(label("入口：QQ 音乐 → 我的 → 右上角更多 → 设置下方「U音设置」", 12, MUTED, false));
         root.addView(scroll(body), new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         root.setLayoutParams(new ViewGroup.LayoutParams(
@@ -194,6 +211,43 @@ public final class SettingsActivity extends Activity {
         } catch (Throwable ignored) {
             return BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")";
         }
+    }
+
+    private String hostVersions() {
+        try {
+            String[] names = getAssets().list("hostdb");
+            if (names == null || names.length == 0) return "内置快照";
+            java.util.Arrays.sort(names);
+            StringBuilder text = new StringBuilder();
+            for (String name : names) {
+                String version = name.endsWith(".json") ? name.substring(0, name.length() - 5) : name;
+                if (text.length() > 0) text.append(" / ");
+                text.append(version);
+            }
+            return text.toString();
+        } catch (Throwable ignored) {
+            return "内置快照";
+        }
+    }
+
+    private void openHost() {
+        Intent intent = getPackageManager().getLaunchIntentForPackage("com.tencent.qqmusic");
+        if (intent == null) {
+            Toast.makeText(this, "未安装 QQ 音乐", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        startActivity(intent);
+    }
+
+    private void copyDiagnostics() {
+        String text = "U音助手 " + versionText()
+                + "\n宿主记录：" + hostVersions()
+                + "\n运行 " + LogStore.count(this, LogStore.RUN)
+                + " / 异常 " + LogStore.count(this, LogStore.ERROR)
+                + " / 抓包 " + LogStore.count(this, LogStore.CAPTURE);
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("U音助手诊断", text));
+        Toast.makeText(this, "诊断信息已复制", Toast.LENGTH_SHORT).show();
     }
 
     private String content(String name) {
