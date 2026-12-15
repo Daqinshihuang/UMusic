@@ -37,7 +37,8 @@
     "cast.progress": "com.tencent.qqmusicplayerprocess.audio.playlist.w#k2()",
     "cast.resume": "com.tencent.qqmusicplayerprocess.audio.playlist.w$b#run()",
     "cast.play": "com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnp#play(com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnpDevice)",
-    "cast.pause": "com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnp#pause(com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnpDevice)"
+    "cast.pause": "com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnp#pause(com.tencent.qqmusicplayerprocess.qqmusicdlna.LibUpnpDevice)",
+    "cgi.response": "com.tencent.qqmusiccommon.cgi.response.parser.a#d(com.tencent.qqmusiccommon.cgi.response.ModuleResp,java.lang.String,com.google.gson.JsonObject,com.tencent.qqmusiccommon.cgi.converter.base.c)"
   },
   "version": "21.0.6.8",
   "apk": {

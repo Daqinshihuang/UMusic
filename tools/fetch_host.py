@@ -55,9 +55,26 @@ MARKERS = [
     ('player.live_guide_legacy', 'showLiveBubble but isHitAbt and showPop', 'com.tencent.qqmusic.business.playernew.view.live'),
     ('player.music_pet', '[updateMusicPetUi]showMusicPet     WebBoost.webviewInitData().value =null', 'com.tencent.qqmusic.business.playernew.view.playersong'),
     ('vip.remind', 'openVipRemindDialog', 'com.tencent.qqmusic.dialog.vipremind'),
+    # P1 push notifications: the free-mode expiry and car-ad reminders declare their own
+    # notification text, so the literal is unique even though the classes stay obfuscated.
+    ('push.all_songs', 'AllSongsFreeTIPS is empty', 'com.tencent.qqmusic.business.ad.freemode.push'),
+    ('push.free_mode', 'TIPS is empty', 'com.tencent.qqmusic.business.ad.freemode.push'),
+    ('push.car_ad', 'null cannot be cast to non-null type android.app.NotificationManager', 'com.tencent.qqmusic.business.ad.carAd'),
+    # Player page: the membership nudge is rendered through Kuikly, so only the signature
+    # identifies it; the marker alone would also match other dialog log lines.
+    ('vip.weak_reminder', '[showDialogIfReady] show dialog, renderType=', ''),
+    # Cloud-operated promos: the free-listen block dialog, its Kuikly route, and the one-day
+    # green-vip trial. Their classes are all under the same advertising package.
+    ('ad.free_listen_dialog', '[showAdVipBlockDialog]scene:', 'com.tencent.qqmusic.business.ad.freemode'),
+    ('ad.free_listen_route', 'goFragmentOrScheme jumpUrl:', ''),
+    ('ad.green_trial_dialog', '[showAdGreenVipOpenDialog] set needStopPlayingBlockDialog = true', 'com.tencent.qqmusic.business.ad.freemode'),
+    ('ad.green_trial_reset', '[showAdGreenVipOpenDialog] onError, reset needStopPlayingBlockDialog = false', 'com.tencent.qqmusic.business.ad.freemode'),
+    # Every CGI response passes through this parser; the comment banner and the ad SDK
+    # response are rewritten by path, so one anchor serves both.
+    ('cgi.response', '[parseModuleItem] ', ''),
 ]
 
-EXTRACTION_REVISION = 1
+EXTRACTION_REVISION = 2
 MORE = 'com/tencent/qqmusic/fragment/morefeatures/'
 SETTING_VIEW = MORE + 'settings/view/SettingView'
 SETTING = MORE + 'settings/base/Setting'
@@ -72,6 +89,28 @@ HINT = 'Lcom/tencent/qqmusic/business/online/response/gson/SearchResultHintItemG
 RX_TYPES = {'Lrx/Observable;', 'Lrx/d;'}
 
 # A marker is a candidate only when the actual DEX signature matches the feature.
+# A signature value is either an exact parameter tuple (``None`` means one object argument)
+# or a predicate for shapes that only pin part of the list.
+VIEW = 'Landroid/view/View;'
+
+
+def _weak_reminder_params(params):
+    return (len(params) == 7 and params[1] == 'Ljava/lang/String;'
+            and params[2:6] == (VIEW,) * 4
+            and params[6] == 'Lcom/tme/qqmusic/knative/data/KuiklyRouterInfo;')
+
+
+def _free_listen_dialog_params(params):
+    return len(params) == 3 and params[:2] == ('Landroid/content/Context;', 'Ljava/lang/String;')
+
+
+def _cgi_response_params(params):
+    # parseModuleItem(ModuleResp, path, JsonObject, converter): the path and the body are
+    # the two arguments the response rewriter needs.
+    return (len(params) >= 3 and params[1] == 'Ljava/lang/String;'
+            and params[2] in ('Lcom/google/gson/JsonObject;', 'Lorg/json/JSONObject;'))
+
+
 MARKER_SIGNATURES = {
     'search.yuanbao': ({'V'}, ()),
     'player.yuanbao_gate': ({'Z'}, ('I',)),
@@ -83,6 +122,15 @@ MARKER_SIGNATURES = {
     'player.music_pet': ({'V'}, ()),
     'player.rotate_request': (RX_TYPES, None),
     'sound.rights_async': (RX_TYPES, ('I', 'I')),
+    'push.all_songs': ({'V'}, ()),
+    'push.free_mode': ({'V'}, ()),
+    'push.car_ad': ({'V'}, ('Landroid/content/Context;', 'Landroid/app/Notification;')),
+    'vip.weak_reminder': ({'V'}, _weak_reminder_params),
+    'ad.free_listen_dialog': ({'V'}, _free_listen_dialog_params),
+    'ad.free_listen_route': ({'V'}, ('Landroid/content/Context;', 'Ljava/lang/String;')),
+    'ad.green_trial_dialog': ({'V'}, ()),
+    'ad.green_trial_reset': ({'Lkotlin/Unit;'}, ('I',)),
+    'cgi.response': (None, _cgi_response_params),
 }
 
 
@@ -109,7 +157,7 @@ CAST_MARKERS = {
     'DLNA TEST play state change,old:': 'cast.state',
     'TRANSPORTSTATE_FROM_DMR': 'cast.progress',
 }
-WORKERS = 16
+WORKERS = int(os.environ.get('UMUSIC_WORKERS', '16'))
 
 
 def log(msg):
@@ -125,7 +173,7 @@ class ApkReadError(OSError):
 
 def _curl(url, headers):
     import subprocess
-    cmd = ['curl', '-sS', '--max-time', '120', '--retry', '2', '--retry-delay', '2', '-L']
+    cmd = ['curl', '-sS', '--max-time', '120', '--retry', '2', '--retry-delay', '2', '-L', '-4']
     for header in headers:
         cmd += ['-H', header]
     cmd += ['--write-out', '\n%{http_code}\n%header{content-range}', url]
@@ -330,7 +378,7 @@ def dex_entries(cd, every=False):
 
 
 CHUNK = 2 * 1024 * 1024        # one range request; the CDN caps a connection near 130 KB/s
-CHUNKS_PER_FILE = 6            # parallel connections per dex
+CHUNKS_PER_FILE = int(os.environ.get('UMUSIC_CHUNKS', '6'))   # parallel connections per dex
 
 
 def ranged(url, start, end, referer):
@@ -704,11 +752,20 @@ class Dex:
                                 continue
                         if queue is None and feature_hits is not None:
                             for role, marker, prefix in MARKERS:
-                                if literal != marker or role not in MARKER_SIGNATURES or not owner.startswith(prefix.replace('.', '/') + '/'):
+                                if literal != marker or role not in MARKER_SIGNATURES:
+                                    continue
+                                if prefix and not owner.startswith(prefix.replace('.', '/') + '/'):
                                     continue
                                 ret, params = self.signature(method_index)
                                 returns, expected = MARKER_SIGNATURES[role]
-                                if ret in returns and (params == expected or (expected is None and len(params) == 1 and params[0].startswith('L'))):
+                                if returns is not None and ret not in returns:
+                                    continue
+                                if callable(expected):
+                                    matched = expected(params)
+                                else:
+                                    matched = (params == expected or
+                                               (expected is None and len(params) == 1 and params[0].startswith('L')))
+                                if matched:
                                     feature_hits.setdefault(role, set()).add(method_target(owner, name, params))
                                     if role in FIELD_MARKERS:
                                         field_role, field_type = FIELD_MARKERS[role]
@@ -843,11 +900,17 @@ def records_for(apk_url, apk_size, referer, literals, feature_hits, cache_dir):
     failures = []
 
     def worker(entry):
-        try:
-            name, data = read_dex(apk_url, entry, referer, cache_dir)
-            return name, data, None
-        except Exception as err:                # keep going: one bad dex must not stop us
-            return entry[0], None, err
+        last = None
+        # The CDN drops a connection mid-range often enough that one retry per file is
+        # cheaper than restarting the whole extraction; cached files are skipped instantly.
+        for attempt in range(3):
+            try:
+                name, data = read_dex(apk_url, entry, referer, cache_dir)
+                return name, data, None
+            except Exception as err:            # keep going: one bad dex must not stop us
+                last = err
+                time.sleep(3 * (attempt + 1))
+        return entry[0], None, last
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for name, data, err in pool.map(worker, entries):
@@ -1041,7 +1104,7 @@ def main():
     notes = []
     roles = {
         role: [hit for hit in hits.get(literal, [])
-               if hit[0].replace('/', '.').startswith(prefix + '.')]
+               if not prefix or hit[0].replace('/', '.').startswith(prefix + '.')]
         for role, literal, prefix in MARKERS if role not in MARKER_SIGNATURES
     }
     record = build_record(info['version_name'], roles, notes)

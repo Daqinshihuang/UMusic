@@ -66,6 +66,51 @@ with tempfile.TemporaryDirectory(prefix='umusic-hostdb-') as temp:
         public static rx.Observable unrelated(int value) {{
             System.out.println("requestAdvertising, network not available"); return null;
         }}''')
+    # P1 anchors: push notifications, the player membership nudge, cloud promos and the CGI
+    # response parser. The marker literals and signatures mirror what the host logs contain.
+    source('android.content.Context', '')
+    source('android.app.Notification', '')
+    source('android.view.View', '')
+    source('org.json.JSONObject', '')
+    source('kotlin.Unit', '')
+    source('com.tme.qqmusic.knative.data.KuiklyRouterInfo', '')
+    source('com.tencent.qqmusic.business.ad.freemode.push.RenamedAllSongs', '''
+        public void allSongs() { System.out.println("AllSongsFreeTIPS is empty"); }''')
+    source('com.tencent.qqmusic.business.ad.freemode.push.RenamedFreeMode', '''
+        public void freeMode() { System.out.println("TIPS is empty"); }''')
+    source('com.tencent.qqmusic.business.ad.carAd.RenamedCarPush', '''
+        public void carPush(android.content.Context context, android.app.Notification notification) {
+            System.out.println("null cannot be cast to non-null type android.app.NotificationManager");
+        }''')
+    source('com.tencent.qqmusic.business.ad.freemode.RenamedWeak', '''
+        public void weak(android.content.Context context, String scene, android.view.View a,
+                         android.view.View b, android.view.View c, android.view.View d,
+                         com.tme.qqmusic.knative.data.KuiklyRouterInfo router) {
+            System.out.println("[showDialogIfReady] show dialog, renderType=" + scene);
+        }''')
+    source('com.tencent.qqmusic.business.ad.freemode.RenamedFreeDialog', '''
+        public void show(android.content.Context context, String scene, int delay) {
+            System.out.println("[showAdVipBlockDialog]scene:" + scene);
+        }''')
+    source('com.tencent.qqmusic.business.ad.freemode.RenamedRoute', '''
+        public void open(android.content.Context context, String url) {
+            System.out.println("goFragmentOrScheme jumpUrl:" + url);
+        }''')
+    source('com.tencent.qqmusic.business.ad.freemode.RenamedGreen', '''
+        public void request() {
+            System.out.println("[showAdGreenVipOpenDialog] set needStopPlayingBlockDialog = true");
+        }
+        public static kotlin.Unit reset(int queue) {
+            System.out.println("[showAdGreenVipOpenDialog] onError, reset needStopPlayingBlockDialog = false");
+            return null;
+        }''')
+    source('com.tencent.qqmusic.cgi.RenamedParser', '''
+        public void parseModuleItem(int type, String path, org.json.JSONObject body) {
+            System.out.println("[parseModuleItem] " + path);
+        }
+        public void wrongShape(int type, String path) {
+            System.out.println("[parseModuleItem] " + path);
+        }''')
     classes = work / 'classes'
     classes.mkdir()
     subprocess.run(['javac', '-d', str(classes), *map(str, work.rglob('*.java'))], check=True)
@@ -84,6 +129,17 @@ with tempfile.TemporaryDirectory(prefix='umusic-hostdb-') as temp:
         'player.rotate_request': f'{ROTATE}.RenamedManager#moved({NETWORK}.RenamedRequest)',
         'sound.rights_async': f'{SOUND}.SoundEffectRightsManager#movedAsync(int,int)',
         'sound.rights_sync': f'{SOUND}.SoundEffectRightsManager#movedSync(int,int)',
+        'push.all_songs': 'com.tencent.qqmusic.business.ad.freemode.push.RenamedAllSongs#allSongs()',
+        'push.free_mode': 'com.tencent.qqmusic.business.ad.freemode.push.RenamedFreeMode#freeMode()',
+        'push.car_ad': 'com.tencent.qqmusic.business.ad.carAd.RenamedCarPush#carPush(android.content.Context,android.app.Notification)',
+        'vip.weak_reminder': 'com.tencent.qqmusic.business.ad.freemode.RenamedWeak#weak(android.content.Context,java.lang.String,'
+                             'android.view.View,android.view.View,android.view.View,android.view.View,'
+                             'com.tme.qqmusic.knative.data.KuiklyRouterInfo)',
+        'ad.free_listen_dialog': 'com.tencent.qqmusic.business.ad.freemode.RenamedFreeDialog#show(android.content.Context,java.lang.String,int)',
+        'ad.free_listen_route': 'com.tencent.qqmusic.business.ad.freemode.RenamedRoute#open(android.content.Context,java.lang.String)',
+        'ad.green_trial_dialog': 'com.tencent.qqmusic.business.ad.freemode.RenamedGreen#request()',
+        'ad.green_trial_reset': 'com.tencent.qqmusic.business.ad.freemode.RenamedGreen#reset(int)',
+        'cgi.response': 'com.tencent.qqmusic.cgi.RenamedParser#parseModuleItem(int,java.lang.String,org.json.JSONObject)',
     }, record
     candidates['more.red_dot_view'].add(f'{VIEW}#otherDot')
     ambiguous = {'hooks': {}}
