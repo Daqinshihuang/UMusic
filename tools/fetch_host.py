@@ -22,8 +22,6 @@ import pathlib
 import re
 import struct
 import sys
-import urllib.error
-import urllib.request
 import zlib
 import time
 
@@ -118,24 +116,11 @@ def log(msg):
     print(msg, flush=True)
 
 
-def http(url, headers=None, data=None, timeout=60, retries=3):
-    req = urllib.request.Request(url, data=data)
-    req.add_header('User-Agent', UA)
-    for k, v in (headers or {}).items():
-        req.add_header(k, v)
-    last = None
-    for attempt in range(retries):
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return resp.read(), dict(resp.headers)
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
-            last = err
-            if attempt == retries - 1:
-                raise
-    raise last
+_COOKIES = {}
 
 
-_COOKIES = {'value': None}
+class ApkReadError(OSError):
+    """The CDN did not provide a readable APK."""
 
 
 def _curl(url, headers):
@@ -143,26 +128,25 @@ def _curl(url, headers):
     cmd = ['curl', '-sS', '--max-time', '120', '--retry', '2', '--retry-delay', '2', '-L']
     for header in headers:
         cmd += ['-H', header]
-    cmd.append(url)
+    cmd += ['--write-out', '\n%{http_code}\n%header{content-range}', url]
     result = subprocess.run(cmd, capture_output=True)
     if result.returncode != 0:
         raise OSError('curl failed: %s' % result.stderr.decode()[:120])
-    return result.stdout
+    body, status, content_range = result.stdout.rsplit(b'\n', 2)
+    return body, int(status), content_range.strip()
 
 
-def _cookies(fresh=False):
-    """The bot-challenge cookies, solved once and reused for the rest of the run."""
-    if _COOKIES['value'] is not None and not fresh:
-        return _COOKIES['value']
-    # The challenge comes from the CDN host, not the store page, so ask the file itself for
-    # one; a one-byte range is enough to trigger it and costs nothing when it is not needed.
-    url = _COOKIES.get('url') or STORE_URL
-    body = _curl(url, ['User-Agent: %s' % UA, 'Accept: */*', 'Range: bytes=0-0'])
+def _cookies(url, fresh=False):
+    """Reuse the challenge result for this CDN URL."""
+    if url in _COOKIES and not fresh:
+        return _COOKIES[url]
+    body, status, _ = _curl(url, ['User-Agent: %s' % UA, 'Accept: */*', 'Range: bytes=0-0'])
     if not cdn_challenge.looks_like_challenge(body):
-        _COOKIES['value'] = None
+        if status == 206:
+            _COOKIES[url] = []
         return None
     pairs = cdn_challenge.solve(body)
-    _COOKIES['value'] = pairs
+    _COOKIES[url] = pairs
     return pairs
 
 
@@ -173,22 +157,36 @@ def byte_range(url, start, end, referer):
     takes one Node run and the cookies then last for the rest of the download, so a range read
     normally costs a single request.
     """
-    _COOKIES['url'] = url
     headers_range = 'Range: bytes=%d-%d' % (start, end)
-    base = ['Referer: %s' % referer, 'User-Agent: %s' % UA, 'Accept: */*', headers_range]
-
+    base = ['Referer: %s' % referer, 'User-Agent: %s' % UA, 'Accept: */*',
+            'Accept-Encoding: identity', 'Cache-Control: no-cache', headers_range]
+    expected_range = f'bytes {start}-{end}/'.encode()
+    expected_size = end - start + 1
+    separator = '&' if '?' in url else '?'
+    # Some CDN responses are cached by URL alone. Give each requested range its own URL.
+    range_url = f'{url}{separator}hostdb_range={start}-{end}'
+    refresh_cookies = False
     for attempt in range(3):
-        pairs = _cookies(fresh=attempt > 0)
+        pairs = _cookies(url, fresh=refresh_cookies)
         headers = list(base)
         if pairs:
             headers.append('Cookie: %s' % cdn_challenge.cookie_header(pairs))
-        body = _curl(url, headers)
-        if not cdn_challenge.looks_like_challenge(body) and body:
+        request_url = range_url if attempt == 0 else f'{range_url}&hostdb_retry={attempt}'
+        body, status, content_range = _curl(request_url, headers)
+        if (status == 206 and content_range.startswith(expected_range)
+                and len(body) == expected_size):
             return body
-        wait = 3 * (2 ** attempt)
-        log('cdn challenge on attempt %d, waiting %ds' % (attempt + 1, wait))
-        time.sleep(wait)
-    raise OSError('range request kept returning the challenge: %s' % url)
+        refresh_cookies = cdn_challenge.looks_like_challenge(body)
+        reason = ('CDN challenge' if refresh_cookies else
+                  f'HTTP {status}, Content-Range {content_range!r}, {len(body)} bytes')
+        error = f'range {start}-{end}: {reason}'
+        if status == 567 and not refresh_cookies:
+            raise ApkReadError(error)
+        if attempt < 2:
+            wait = 3 * (2 ** attempt)
+            log(f'{error}; retrying in {wait}s')
+            time.sleep(wait)
+    raise ApkReadError(error)
 
 
 # --------------------------------------------------------------------------- store
@@ -196,14 +194,48 @@ def byte_range(url, start, end, referer):
 
 def detect():
     """Reads the newest build from the store page: version, download URL, md5, size."""
-    html, _ = http(STORE_URL, {
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
-    })
+    headers = ['User-Agent: %s' % UA, 'Accept: text/html', 'Accept-Language: zh-CN,zh;q=0.9']
+    urls = (STORE_URL, f'https://a.app.qq.com/o/simple.jsp?pkgname={PACKAGE}',
+            f'https://android.myapp.com/myapp/detail.htm?apkName={PACKAGE}',
+            f'https://sj.qq.com/myapp/detail.htm?apkName={PACKAGE}')
+    for url in urls:
+        try:
+            info = detect_from_store(url, headers)
+        except (OSError, ValueError) as error:
+            log(f'store version metadata unavailable at {url}: {error}')
+        else:
+            log(f'store version metadata found at {url}')
+            return info
+    try:
+        version = detect_from_music_site(headers)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f'no official source provided usable QQ Music metadata: {error}') from error
+    log(f'QQ Music download page reports Android {version}')
+    try:
+        return recorded_build(version)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f'QQ Music {version} needs APK metadata from the store: {error}') from error
+
+
+def detect_from_music_site(headers):
+    html, status, _ = _curl('https://y.qq.com/download/download.html', headers)
+    if status != 200:
+        raise ValueError(f'QQ Music download page returned HTTP {status}')
+    match = re.search(r'<h3[^>]*>\s*Android Phone\s*<span[^>]*>\s*最新版\s*[:：]\s*'
+                      r'([0-9]+(?:\.[0-9]+)+)\s*</span>', html.decode('utf-8', 'replace'))
+    if not match:
+        raise ValueError('missing Android version on the QQ Music download page')
+    return match.group(1)
+
+
+def detect_from_store(url, headers):
+    html, status, _ = _curl(url, headers)
+    if status != 200:
+        raise ValueError(f'HTTP {status}')
     text = html.decode('utf-8', 'replace')
     match = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', text, re.S)
     if not match:
-        raise SystemExit('store page no longer embeds __NEXT_DATA__')
+        raise ValueError('missing __NEXT_DATA__')
 
     found = []
     data = json.loads(match.group(1))
@@ -220,19 +252,36 @@ def detect():
                 walk(value)
 
     walk(data)
-    if not found:
-        raise SystemExit('no QQ Music entry on the store page')
-    entry = found[0]
-    md5 = (entry.get('md_5') or '').upper()
-    size = int(entry.get('apk_size') or 0)
-    url = entry.get('download_url') or ''
-    # The store sometimes leaves download_url empty while still publishing the md5. The CDN
-    # address is the file's md5, and any sj.y segment resolves to the same object, so the
-    # direct link can be rebuilt instead of giving up on those responses.
-    if not url and md5:
-        url = 'https://imtt2.dd.qq.com/sjy.00009/sjy.00004/16891/apk/%s.apk' % md5
-    url = url.replace('http://imtt2.dd.qq.com', 'https://imtt2.dd.qq.com')
-    return {'version_name': entry['version_name'], 'url': url, 'md5': md5, 'size': size}
+    for entry in found:
+        version = entry['version_name']
+        md5 = str(entry.get('md_5') or '').upper()
+        size = str(entry.get('apk_size') or '')
+        if (not re.fullmatch(r'[0-9]+(?:\.[0-9]+)+', str(version))
+                or not re.fullmatch(r'[A-F0-9]{32}', md5)
+                or not re.fullmatch(r'[1-9][0-9]*', size)):
+            continue
+        url = entry.get('download_url') or download_url(md5)
+        url = url.replace('http://imtt2.dd.qq.com', 'https://imtt2.dd.qq.com')
+        return {'version_name': version, 'url': url, 'md5': md5, 'size': int(size)}
+    raise ValueError('missing QQ Music version, APK size or MD5')
+
+
+def download_url(md5):
+    if not re.fullmatch(r'[0-9A-Fa-f]{32}', md5):
+        raise ValueError('expected a 32-digit APK MD5')
+    return 'https://imtt2.dd.qq.com/sjy.00009/sjy.00004/16891/apk/%s.apk' % md5.upper()
+
+
+def recorded_build(version):
+    if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)+', version):
+        raise ValueError('expected a dotted QQ Music version')
+    record = json.loads((HOSTDB / f'{version}.json').read_text())
+    apk = record.get('apk', {})
+    size = apk.get('size', 0)
+    if record.get('versionName') != version or not isinstance(size, int) or size <= 0:
+        raise ValueError(f'{version}: missing or invalid APK metadata')
+    md5 = apk.get('md5', '').upper()
+    return {'version_name': version, 'url': download_url(md5), 'md5': md5, 'size': size}
 
 
 # --------------------------------------------------------------------------- zip
@@ -249,14 +298,14 @@ def central_directory(url, size, referer):
     for attempt in range(4):
         try:
             tail = byte_range(url, max(0, size - 65536), size - 1, referer)
-        except OSError:
-            tail = b''
+        except OSError as error:
+            raise ApkReadError(f'cannot read ZIP tail: {error}') from error
         if tail.rfind(b'PK\x05\x06') >= 0:
             break
         log('retry central directory tail (%d)' % (attempt + 1))
     eocd = tail.rfind(b'PK\x05\x06')
     if eocd < 0:
-        raise SystemExit('end of central directory not found')
+        raise ApkReadError('end of central directory not found')
     cd_size = struct.unpack_from('<I', tail, eocd + 12)[0]
     cd_off = struct.unpack_from('<I', tail, eocd + 16)[0]
     body = byte_range(url, cd_off, cd_off + cd_size - 1, referer)
@@ -314,14 +363,14 @@ def ranged(url, start, end, referer):
     return b''.join(parts)
 
 
-def read_dex(url, entry, referer):
+def read_dex(url, entry, referer, cache_dir):
     """Pulls one dex, reusing a cached copy when the same build was fetched before.
 
     A full run moves ~87 MB over a rate-limited link, so the cache matters while iterating
     on the analysis itself.
     """
     name, lho, csize, usize, method = entry
-    cache = CACHE / 'dex' / name
+    cache = cache_dir / name
     if cache.is_file() and cache.stat().st_size == usize:
         return name, cache.read_bytes()
     head = ranged(url, lho, lho + 64, referer)
@@ -784,7 +833,7 @@ def _element_version_code(data, start, header_size, pool):
 # --------------------------------------------------------------------------- main
 
 
-def records_for(apk_url, apk_size, referer, literals, feature_hits):
+def records_for(apk_url, apk_size, referer, literals, feature_hits, cache_dir):
     """Downloads every dex in parallel and collects the marker hits."""
     cd = central_directory(apk_url, apk_size, referer)
     entries = dex_entries(cd)
@@ -795,7 +844,7 @@ def records_for(apk_url, apk_size, referer, literals, feature_hits):
 
     def worker(entry):
         try:
-            name, data = read_dex(apk_url, entry, referer)
+            name, data = read_dex(apk_url, entry, referer, cache_dir)
             return name, data, None
         except Exception as err:                # keep going: one bad dex must not stop us
             return entry[0], None, err
@@ -813,8 +862,27 @@ def records_for(apk_url, apk_size, referer, literals, feature_hits):
     for message in failures:
         log('warning: %s' % message)
     if not entries or failures:
-        raise ValueError(f"incomplete DEX scan: {len(failures)} failures in {len(entries)} entries")
+        raise ApkReadError(f'incomplete DEX scan: {len(failures)} failures in {len(entries)} entries')
     return results
+
+
+def extract_from_cdn(info, literals):
+    primary = info['url']
+    alternate = download_url(info['md5']).replace('://imtt2.dd.qq.com/', '://imtt.dd.qq.com/')
+    urls = (primary,) if primary == alternate else (primary, alternate)
+    for index, url in enumerate(urls):
+        host = url.split('/')[2]
+        log(f'Extracting APK from {host}')
+        cache_dir = CACHE / 'dex' / info['md5'] / host
+        feature_hits = {}
+        try:
+            hits = records_for(url, info['size'], STORE_URL, literals, feature_hits, cache_dir)
+        except OSError as error:
+            if index + 1 == len(urls):
+                raise
+            log(f'{host}: {error}; retrying extraction from alternate CDN')
+        else:
+            return hits, feature_hits
 
 
 def build_record(version_name, roles, notes):
@@ -947,10 +1015,11 @@ def current_record(record, version, md5):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--force', action='store_true')
+    parser.add_argument('--version', help='read APK metadata for this version from hostdb')
     parser.add_argument('--only', choices=['version', 'markers'])
     args = parser.parse_args()
 
-    info = detect()
+    info = recorded_build(args.version) if args.version else detect()
     log('newest: %s  size=%d  md5=%s' % (info['version_name'], info['size'], info['md5']))
     if args.only == 'version':
         return 0
@@ -963,8 +1032,7 @@ def main():
             return 0
 
     literals = [marker[1] for marker in MARKERS] + list(PLAYER_QUEUE_MARKERS) + list(CAST_MARKERS) + list(CAST_RESUME_MARKERS)
-    feature_hits = {}
-    hits = records_for(info['url'], info['size'], STORE_URL, literals, feature_hits)
+    hits, feature_hits = extract_from_cdn(info, literals)
     # The manifest in this build is not plain binary XML (the first element is a provider,
     # not <manifest>), so versionCode cannot be read reliably. Records are keyed by
     # versionName instead, which the store publishes directly.

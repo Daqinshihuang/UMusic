@@ -12,7 +12,7 @@ files=scope['files'];src=scope['src']
 # U4 and P4 swapped between them: on 20.9.8.8 U4 wires the search box and P4 builds the AI
 # entrance, on 21.0.5.8 it is the other way round. E5 is the logo animation on the newer
 # build and unrelated feedback layout work on the older one.
-src('com.tencent.qqmusic.fragment.search.OnlineSearchFragment','''package com.tencent.qqmusic.fragment.search;import android.view.*;public class OnlineSearchFragment{public View C0=new View(),E0=new View();public int binds,shows,pauses,box,aiButtons,feedback;public android.os.Bundle args;public void initData(android.os.Bundle value){args=value;}public android.text.SpannableString hint(com.tencent.qqmusic.business.online.response.gson.SearchResultHintItemGson item){return new android.text.SpannableString("host hint");}public void c5(){aiButtons++;C0.setVisibility(0);}public void M5(boolean anim){shows++;E0.setVisibility(0);}public boolean e5UsesBox,aiUsesLogo;public void P4(){binds++;C0.setVisibility(0);}public void U4(){box++;if(aiUsesLogo)E0.setVisibility(0);}public void E5(boolean anim){if(e5UsesBox){feedback++;box++;}else{shows++;E0.setVisibility(0);}}public void I4(){pauses++;C0.setVisibility(8);}}''')
+src('com.tencent.qqmusic.fragment.search.OnlineSearchFragment','''package com.tencent.qqmusic.fragment.search;import android.view.*;public class OnlineSearchFragment{public View C0=new View(),E0=new View();public int binds,shows,pauses,box,aiButtons,feedback;public android.os.Bundle args;public void initData(android.os.Bundle value){args=value;}public android.text.SpannableString hint(com.tencent.qqmusic.business.online.response.gson.SearchResultHintItemGson item){return new android.text.SpannableString("host hint");}public void c5(){aiButtons++;C0.setVisibility(0);}public void M5(boolean anim){shows++;E0.setVisibility(0);}public boolean e5UsesBox,aiUsesLogo;public void P4(){binds++;C0.setVisibility(0);}public void U4(){box++;if(aiUsesLogo)E0.setVisibility(0);}public void E5(boolean anim){if(e5UsesBox){feedback++;box++;}else{shows++;E0.setVisibility(0);}}public void I4(){pauses++;C0.setVisibility(8);}public android.widget.EditText input=new android.widget.EditText();public int views,skins;public void initView(android.view.View root){views++;}public void fitSkin(){skins++;}}''')
 src('com.tencent.qqmusic.fragment.search.view.SearchFunctionView','''package com.tencent.qqmusic.fragment.search.view;public class SearchFunctionView extends android.view.View{public int binds;public void setData(java.util.List<?> data){binds++;setVisibility(0);}}''')
 src('com.tencent.qqmusic.fragment.search.view.SearchHotWordView','''package com.tencent.qqmusic.fragment.search.view;public class SearchHotWordView extends android.view.View{public int binds;public void setData(java.util.List<?> data,int kind,boolean expanded){binds++;setVisibility(0);}}''')
 src('com.tencent.qqmusic.fragment.search.view.SearchDirectSongNewView','''package com.tencent.qqmusic.fragment.search.view;public class SearchDirectSongNewView extends android.view.View{private final Holder e=new Holder();public int binds;private void setupAiResponseArea(com.tencent.qqmusic.business.online.response.gson.SearchResultBodyDirectItemGson item){binds++;e.view.setVisibility(0);}public android.view.View agent(){return e.view;}private static class Holder{final android.view.View view=new android.view.View();public android.view.View a(){return view;}}}''')
@@ -65,6 +65,17 @@ run(refreshed,"initData",new Class[]{android.os.Bundle.class},new Object[]{incom
 check(refreshed.args!=incoming&&"晴天".equals(refreshed.args.get("BUNDLE_SEARCH_TEXT"))&&!refreshed.args.containsKey("BUNDLE_CURRENT_INPUT_HINTS")&&!refreshed.args.containsKey("BUNDLE_AI_AGENT_SEARCH_HINT")&&incoming.size()==3,"remove only suggestion extras from a copy");
 check(run(refreshed,"hint",new Class[]{SearchResultHintItemGson.class},new Object[]{new SearchResultHintItemGson()}).toString().equals("host hint"),"blank hint default off");
 module.toggles.put("search_blank_hint",true);check(run(refreshed,"hint",new Class[]{SearchResultHintItemGson.class},new Object[]{new SearchResultHintItemGson()}).toString().isEmpty(),"blank hint is display-only");
+// The standalone search page paints its own placeholder into an EditText that the host
+// re-fills whenever the query becomes empty; both paths are cleared here.
+refreshed.input.setHint("搜索");
+run(refreshed,"initView",new Class[]{View.class},new Object[]{new View()});
+check(refreshed.views==1&&refreshed.input.getHint()==null,"standalone search placeholder cleared on init");
+refreshed.input.setHint("搜索");refreshed.input.typeText("");
+check(refreshed.input.getHint()==null,"empty query keeps the placeholder cleared");
+module.toggles.put("search_blank_hint",false);refreshed.input.setHint("搜索");
+run(refreshed,"fitSkin",new Class[0],new Object[0]);
+check(refreshed.skins==1&&"搜索".equals(refreshed.input.getHint().toString()),"switch off restores the host placeholder");
+module.toggles.put("search_blank_hint",true);
 var shortcuts=new com.tencent.qqmusic.fragment.search.view.SearchFunctionView();
 run(shortcuts,"setData",new Class[]{java.util.List.class},new Object[]{java.util.List.of("shortcut")});
 var hotWords=new com.tencent.qqmusic.fragment.search.view.SearchHotWordView();

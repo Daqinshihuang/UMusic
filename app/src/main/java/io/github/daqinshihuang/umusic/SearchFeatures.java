@@ -1,7 +1,11 @@
 package io.github.daqinshihuang.umusic;
 
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.SpannableString;
+import android.text.TextWatcher;
+import android.widget.EditText;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
@@ -64,6 +68,7 @@ final class SearchFeatures {
         installSearchOptions(m);
         m.expected(BLANK_HINT);
         installHintText(m,m.hostRecord,cl);
+        installSearchInput(m,cl);
         // The hot-word page shows its ad from i1(boolean); that is the call to skip. Older
         // builds routed the same decision through j1, so both shapes are attempted and the
         // first that exists wins.
@@ -138,6 +143,83 @@ final class SearchFeatures {
     static void installResolved(Entry module,HostDb.Record record,ClassLoader loader){
         installAi(module,record);
         installHintText(module,record,loader);
+        installSearchInput(module,loader);
+    }
+
+    /** EditText instances whose placeholder has already been wired to stay empty. */
+    private static final java.util.Map<EditText,Boolean> clearedInputs=
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static boolean inputInstalled;
+
+    /**
+     * Clears the placeholder the standalone search page puts inside its own input box.
+     *
+     * <p>{@code initView} and {@code fitSkin} are words rather than obfuscated letters, so the
+     * page keeps them across releases. The host restores the hint when the query becomes
+     * empty, so the box is watched as well; both steps only touch display state.
+     */
+    private static synchronized void installSearchInput(Entry module,ClassLoader loader){
+        if(inputInstalled)return;
+        Method init;
+        try{
+            init=Class.forName(ONLINE,false,loader).getDeclaredMethod("initView",android.view.View.class);
+        }catch(ReflectiveOperationException|LinkageError unavailable){
+            return;   // this build has no separate search-page input
+        }
+        Field input=singleInput(init.getDeclaringClass());
+        if(input==null)return;
+        input.setAccessible(true);
+        if(!UiFeatures.bind(BLANK_HINT,init,chain->{
+            Object result=chain.proceed();
+            if(module.enabled(BLANK_HINT))clearHint(module,inputValue(input,chain.getThisObject()));
+            return result;
+        }))return;
+        try{
+            Method fit=init.getDeclaringClass().getDeclaredMethod("fitSkin");
+            UiFeatures.bind(BLANK_HINT,fit,chain->{
+                Object result=chain.proceed();
+                if(module.enabled(BLANK_HINT))clearHint(module,inputValue(input,chain.getThisObject()));
+                return result;
+            });
+        }catch(ReflectiveOperationException|LinkageError ignored){
+            // The theme refresh is optional; initView already covers the first paint.
+        }
+        inputInstalled=true;
+    }
+
+    /** The one non-static EditText field the page keeps, or null when nothing is unique. */
+    private static Field singleInput(Class<?> owner){
+        Field found=null;
+        for(Field field:owner.getDeclaredFields()){
+            if(Modifier.isStatic(field.getModifiers())||!EditText.class.isAssignableFrom(field.getType()))continue;
+            if(found!=null)return null;
+            found=field;
+        }
+        return found;
+    }
+
+    private static EditText inputValue(Field field,Object page){
+        try{
+            return field.get(page) instanceof EditText input?input:null;
+        }catch(Throwable ignored){
+            return null;
+        }
+    }
+
+    private static void clearHint(Entry module,EditText input){
+        if(input==null||input.getHint()==null||input.getHint().length()==0)return;
+        input.setHint(null);
+        module.entered(BLANK_HINT);
+        module.hit(BLANK_HINT);
+        if(clearedInputs.put(input,Boolean.TRUE)!=null)return;
+        input.addTextChangedListener(new TextWatcher(){
+            @Override public void beforeTextChanged(CharSequence text,int start,int count,int after){}
+            @Override public void onTextChanged(CharSequence text,int start,int before,int count){}
+            @Override public void afterTextChanged(Editable text){
+                // Deleting the query makes the host restore its placeholder.
+                if(text==null||text.length()==0)clearHint(module,input);
+            }
+        });
     }
 
     private static boolean hintInstalled;

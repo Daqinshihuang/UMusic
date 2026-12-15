@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.java diff=java
+*.py diff=python
+
+*.png binary
+
+# Build, release, and test tooling.
+/tools/** linguist-detectable=false
