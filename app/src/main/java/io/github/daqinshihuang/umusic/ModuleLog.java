@@ -23,8 +23,14 @@ final class ModuleLog {
         return thread;
     });
     private static volatile Context context;
+    /** Framework handle, so embedded loaders (LSPatch/NPatch) keep our lines in their log. */
+    private static volatile io.github.libxposed.api.XposedInterface framework;
 
     private ModuleLog() {}
+
+    static void attachFramework(io.github.libxposed.api.XposedInterface api) {
+        framework = api;
+    }
 
     static void attach(Context host) {
         if (host != null) {
@@ -58,11 +64,19 @@ final class ModuleLog {
 
     private static void send(String category, String message) {
         if (message == null) return;
-        Context host = context;
-        if (host == null) {
-            Log.i(TAG, "[" + category + "] " + message);
-            return;
+        int level = LogStore.ERROR.equals(category) ? Log.ERROR : Log.INFO;
+        Log.println(level, TAG, "[" + category + "] " + message);
+        // NPatch/LSPatch capture XposedInterface.log to their own log file; android.util.Log
+        // only reaches logcat. Sending both keeps bug reports usable without a provider.
+        io.github.libxposed.api.XposedInterface api = framework;
+        if (api != null) {
+            try {
+                api.log(level, TAG, message);
+            } catch (Throwable ignored) {
+            }
         }
+        Context host = context;
+        if (host == null) return;
         try {
             IO.execute(() -> {
                 try {

@@ -64,6 +64,7 @@ public final class Entry extends XposedModule {
             Log.w(TAG,"duplicate initialization ignored");
             return;
         }
+        ModuleLog.attachFramework(this);
         loader=p.getDefaultClassLoader();
         String process=currentProcessName();
         if(CastSync.PROCESS.equals(process)){
@@ -105,12 +106,14 @@ public final class Entry extends XposedModule {
             // wait for the host to be queryable. PackageManager is usually unusable during
             // attach, so the record is prepared again from the retry loop.
             boolean ready=context!=null&&prepareResolver(context);
-            installAll(loader);
             // The settings entry needs no version record: its hooks hang on stable host base
-            // classes. Installing it here keeps the entry reachable even when version
-            // resolution is still retrying or cannot complete on this device.
+            // classes. It goes first because embedded loaders (LSPatch/NPatch) may reject an
+            // individual hook API; a feature failure must not cost the entry.
             ensureSettingsHooks();
+            installAll(loader);
             installDiagnostics();
+            ModuleLog.run("设置入口："+(settingsInstalled.get()?"已安装":"未安装")
+                    +"，框架 "+getFrameworkName()+" "+getFrameworkVersion());
             if(ready)startHostResolution();
             else scheduleResolverInit(context);
         }catch(Throwable t){Log.e(TAG,"module initialization failed",t);ModuleLog.error("模块初始化失败",t);}
@@ -178,15 +181,26 @@ public final class Entry extends XposedModule {
 
     /** Registers every feature, then persists whatever the hooks resolved. */
     private void installAll(ClassLoader cl){
-        install(cl);
-        MembershipFeatures.install(this,cl,soundRole(hostRecord,"sound.rights_async"),soundRole(hostRecord,"sound.rights_sync"));
-        UiFeatures.install(this,cl);
-        SearchFeatures.install(this,cl);
-        OptionalFeatures.install(this);
-        QmHelperFeatures.install(this,cl);
-        AdFeatures.install(this,cl);
-        DailySign.install(this,cl);
+        attempt("host",()->install(cl));
+        attempt("membership",()->MembershipFeatures.install(this,cl,soundRole(hostRecord,"sound.rights_async"),soundRole(hostRecord,"sound.rights_sync")));
+        attempt("ui",()->UiFeatures.install(this,cl));
+        attempt("search",()->SearchFeatures.install(this,cl));
+        attempt("optional",()->OptionalFeatures.install(this));
+        attempt("qmhelper",()->QmHelperFeatures.install(this,cl));
+        attempt("ads",()->AdFeatures.install(this,cl));
+        attempt("sign",()->DailySign.install(this,cl));
         flushHooks();
+    }
+
+    /** Runs one feature installer; embedded loaders can lack a single hook API. */
+    private void attempt(String name,Runnable installer){
+        try{
+            installer.run();
+        }catch(Throwable t){
+            Log.e(TAG,"feature install failed: "+name,t);
+            ModuleLog.error("功能安装失败："+name,t);
+            warning(name,"install",t);
+        }
     }
 
     /** Resolution plumbing for the installed host build; survives for the process lifetime. */
